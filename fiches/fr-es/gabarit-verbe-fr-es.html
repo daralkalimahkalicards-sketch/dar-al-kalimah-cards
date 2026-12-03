@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fiche — Le gabarit du verbe et ses exceptions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bx:#5D1828;--bx-dark:#3a0f19;--gold:#C8A462;--gold-light:#dfc28b;
+  --ink:#2a1a1e;--muted:#6f5a5f;--line:rgba(200,164,98,.35);--cream:#fbf6ec;
+  --radius-xl:28px;--radius-lg:22px;--radius-md:18px;--radius-sm:12px;
+  --safe-top:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:light}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.55;padding:calc(18px + var(--safe-top)) 16px 40px;position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:
+ radial-gradient(circle at 12% 18%,rgba(200,164,98,.13),transparent 26%),
+ radial-gradient(circle at 88% 12%,rgba(93,24,40,.08),transparent 28%),
+ radial-gradient(circle at 50% 92%,rgba(200,164,98,.10),transparent 34%)}
+body.lang-fr .t-es{display:none!important}
+body.lang-es .t-fr{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.ar{font-family:Amiri,serif;direction:rtl;unicode-bidi:isolate;font-feature-settings:"liga" 1,"calt" 1,"mark" 1,"mkmk" 1}
+.r{color:var(--gold);font-weight:700}
+.x{color:var(--bx);font-weight:700}
+h1,h2,h3{font-family:Cinzel,serif;letter-spacing:.04em}
+.fa-solid{color:var(--gold)}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.btn-back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);color:var(--bx);padding:8px 18px;border-radius:999px;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;text-decoration:none;background:#fff}
+.btn-back:hover{background:rgba(200,164,98,.12)}
+.lang-toggle{display:inline-flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden;background:#fff}
+.lang-toggle button{border:none;background:transparent;color:var(--bx);font-family:Montserrat,sans-serif;font-weight:700;font-size:.85rem;padding:8px 18px;cursor:pointer}
+.lang-toggle button.active{background:var(--bx);color:var(--gold-light)}
+
+.hero{background:linear-gradient(150deg,var(--bx) 0%,var(--bx-dark) 100%);color:#fff;border-radius:var(--radius-xl);padding:36px 26px 30px;text-align:center;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(58,15,25,.22)}
+.hero::before{content:"";position:absolute;inset:10px;border:1px solid rgba(200,164,98,.35);border-radius:22px;pointer-events:none}
+.home{position:absolute;top:14px;right:14px;z-index:2;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;font-size:1.4rem}
+.home:hover{background:rgba(200,164,98,.16)}
+.brand{font-family:Cinzel,serif;color:var(--gold-light);letter-spacing:.28em;font-size:.74rem}
+.hero .ar-title{font-family:Amiri,serif;font-size:clamp(2rem,7vw,3rem);color:var(--gold);direction:rtl;margin-top:8px;line-height:1.4}
+.hero h1{font-size:clamp(1.25rem,4.4vw,1.9rem);margin:4px 0;color:#fff}
+.hero p{color:#f0e4e6;max-width:600px;margin:10px auto 0;font-size:.95rem}
+
+.card{background:#fff;border-radius:var(--radius-lg);padding:26px 22px;margin-top:22px;position:relative;box-shadow:0 10px 30px rgba(93,24,40,.08);border:1px solid rgba(200,164,98,.28)}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(200,164,98,.16);border-radius:16px;pointer-events:none}
+.card h2{color:var(--bx);font-size:1.22rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .ar{font-size:1.7rem;color:var(--gold);font-family:Amiri,serif}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bx);color:var(--gold-light);font-family:Cinzel,serif;font-size:1rem;flex:none}
+.lead{margin-top:10px;color:var(--muted)}
+.lead b{color:var(--ink)}
+
+.mould{display:flex;justify-content:center;align-items:center;gap:14px;margin:20px 0 6px;flex-wrap:wrap}
+.mould .box{min-width:78px;text-align:center;border-radius:var(--radius-md);padding:10px 6px 6px;border:2px dashed var(--gold);background:#fff}
+.mould .box .ar{font-size:2.6rem;line-height:1.2;color:var(--gold)}
+.mould .box small{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.same{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.same div{border:1px solid var(--line);border-radius:var(--radius-md);text-align:center;padding:10px;background:var(--cream)}
+.same .ar{font-size:1.9rem;display:block;line-height:1.4}
+.same small{font-size:.78rem;color:var(--muted)}
+.bigmsg{margin-top:16px;text-align:center;font-weight:700;color:var(--bx);font-size:1.02rem}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:.84rem}
+.legend i.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+
+.tip{margin-top:16px;background:linear-gradient(135deg,var(--cream),#fff);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:var(--radius-sm);padding:14px 16px;font-size:.93rem}
+.tip b{color:var(--bx)}
+.tip .ar{font-size:1.35rem}
+.big-tip{font-size:2.3rem;color:var(--bx);text-align:center;margin:6px 0;letter-spacing:.2em}
+
+/* PICKER */
+.pickbar{margin-top:16px;padding:12px;border-radius:var(--radius-md);background:var(--cream);border:1px solid var(--line);text-align:center}
+.pickbar .lab{font-size:.8rem;font-weight:700;color:var(--bx);text-transform:uppercase;letter-spacing:.06em}
+.picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.picker button{font-family:Amiri,serif;font-size:1.4rem;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--bx);padding:2px 16px 6px;cursor:pointer;transition:.2s}
+.picker button.on{background:var(--bx);color:var(--gold-light);border-color:var(--bx)}
+.picker button:hover{transform:translateY(-2px)}
+.vinfo{font-size:.85rem;color:var(--muted);margin-top:6px}
+.vinfo .ar{font-size:1.2rem;color:var(--bx)}
+
+/* TABLE gabarit = verbe */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:12px;table-layout:fixed}
+.tbl td{background:#fff;padding:6px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+.tbl td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+.tbl .who{font-size:.8rem;color:var(--muted);width:26%}
+.tbl .who b{display:block;color:var(--ink);font-size:.9rem}
+.tbl .pn{font-family:Amiri,serif;font-size:1.45rem;color:var(--bx);text-align:center;width:16%;direction:rtl}
+.tbl .gab{font-family:Amiri,serif;font-size:2rem;text-align:center;direction:rtl;width:24%;background:var(--cream)!important}
+.tbl .eq{text-align:center;color:var(--gold);font-weight:700;width:7%;font-size:1.2rem}
+.tbl .vb{font-family:Amiri,serif;font-size:2.15rem;text-align:center;direction:rtl;width:27%;line-height:1.3}
+.tbl thead td{background:transparent;border:none!important;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:0 10px}
+.tbl tr.base td{background:var(--cream)}
+
+/* EXCEPTIONS */
+.exc-head{margin-top:28px;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--radius-md);background:linear-gradient(150deg,var(--bx),var(--bx-dark));color:#fff}
+.exc-head h3{font-size:1rem;color:var(--gold-light)}
+.exc-head p{font-size:.84rem;color:#f0e4e6}
+.exc{border:1px solid var(--line);border-radius:var(--radius-md);margin-top:14px;overflow:hidden;background:#fff}
+.exc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--cream);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.exc-top h4{font-family:Montserrat,sans-serif;font-size:.95rem;color:var(--bx)}
+.exc-top h4 small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.vtog{display:flex;gap:6px}
+.vtog button{font-family:Amiri,serif;font-size:1.3rem;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--bx);padding:0 14px 4px;cursor:pointer}
+.vtog button.on{background:var(--gold);color:#fff}
+.exc-body{padding:14px 16px}
+.root{display:flex;justify-content:center;align-items:center;gap:8px;direction:rtl;flex-wrap:wrap}
+.root .verb{font-family:Amiri,serif;font-size:2.2rem;color:var(--bx);margin-left:6px}
+.root .arrow{color:var(--gold);font-size:1rem}
+.root .rl{font-family:Amiri,serif;font-size:1.7rem;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);background:#fff;line-height:1}
+.root .rl.weak{background:var(--bx);color:var(--gold-light);border-color:var(--bx);position:relative}
+.root .rl.weak::after{content:"";position:absolute;inset:-5px;border:2px dashed var(--bx);border-radius:15px}
+.what{margin-top:12px;font-size:.92rem}
+.what .ar{font-size:1.3rem;color:var(--bx)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;direction:rtl}
+.chip{border:1px solid var(--line);border-radius:12px;text-align:center;padding:4px 4px 6px;background:#fff}
+.chip small{display:block;font-family:Amiri,serif;font-size:.95rem;color:var(--muted)}
+.chip span{font-family:Amiri,serif;font-size:1.5rem;color:var(--ink);line-height:1.3}
+.chip.hl{background:#f7ecd5;border-color:var(--gold)}
+.chip.hl span{color:var(--bx);font-weight:700}
+.chips.c4{grid-template-columns:repeat(4,1fr)}
+.hl-note{font-size:.78rem;color:var(--muted);margin-top:8px;text-align:center}
+.hl-note i.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:#f7ecd5;border:1px solid var(--gold);vertical-align:-1px;margin-right:4px}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--cream);border-left:4px solid var(--gold);font-size:.9rem}
+.why b{color:var(--bx)}
+.why .ar{font-size:1.3rem;color:var(--bx)}
+
+.steps{display:grid;gap:12px;margin-top:16px}
+.step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:14px}
+.step .stepnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.flow{text-align:center;margin-top:4px}
+.flow .ar{font-size:2.1rem}
+
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.vbox{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 8px;text-align:center;background:#fff}
+.vbox .lab{font-size:.78rem;font-weight:700;color:var(--bx);text-transform:uppercase;letter-spacing:.06em}
+.vbox .ar{display:block;font-size:1.55rem;line-height:1.5}
+
+.game{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.q{border:1px solid var(--line);border-radius:var(--radius-md);padding:14px;text-align:center;background:#fff}
+.q .ask{font-size:.88rem;color:var(--muted)}
+.q .ask .ar{font-size:1.5rem;color:var(--bx)}
+.q button{margin-top:10px;border-radius:999px;border:none;background:var(--bx);color:var(--gold-light);font-family:Montserrat,sans-serif;font-weight:600;padding:8px 18px;cursor:pointer;font-size:.85rem}
+.q .ans{display:none;margin-top:8px}
+.q .ans .ar{font-size:2.1rem;display:block}
+.q .ans small{font-size:.8rem;color:var(--muted)}
+.q.open .ans{display:block}
+.q.open button{display:none}
+.foot{text-align:center;margin-top:26px;font-size:.82rem;color:var(--muted)}
+.foot .brand{color:var(--bx)}
+
+@media (max-width:768px){.tbl .vb{font-size:1.9rem}.tbl .gab{font-size:1.75rem}}
+@media (max-width:480px){
+  .card{padding:20px 12px}
+  .tbl .who{width:24%}.tbl .who span>span{display:none}
+  .tbl .pn{width:17%;font-size:1.2rem}.tbl .gab{width:25%;font-size:1.45rem}.tbl .eq{width:6%}.tbl .vb{width:28%;font-size:1.6rem}
+  .tbl td{padding:6px 4px}
+  .game,.vgrid,.same{grid-template-columns:1fr}
+  .chips{grid-template-columns:repeat(3,1fr)}
+  .chips.c4{grid-template-columns:repeat(2,1fr)}
+  .mould .box{min-width:64px}
+}
+@media (max-width:360px){.tbl .vb{font-size:1.4rem}.tbl .gab{font-size:1.3rem}}
+@media print{
+  @page{size:A4;margin:11mm}
+  body{padding:0;font-size:11.5px}
+  body::before{display:none}
+  .topbar,.home,.pickbar,.vtog{display:none!important}
+  .card,.hero{box-shadow:none}
+  .card{padding:16px;margin-top:12px}
+  .card h2,.exc-head{break-after:avoid}
+  .tip,.step,.q,.mould,.same,.vgrid,.tbl tr,.chips,.root,.why,.what,.exc-top{break-inside:avoid}
+  .exc-top{break-after:avoid}
+  .chips{grid-template-columns:repeat(5,1fr)!important}.chips.c4{grid-template-columns:repeat(4,1fr)!important}
+  .chip span{font-size:1.25rem}
+  .pb{break-before:page;margin-top:0}
+  .q button{display:none}
+  .q .ans{display:block}
+  .exc .alt{display:block!important;border-top:1px dashed var(--line)}
+}
+</style>
+</head>
+<body class="lang-fr">
+<div class="wrap">
+
+<div class="topbar">
+  <a href="../../bibliotheque.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> <span class="t-fr">Bibliothèque</span><span class="t-es">Biblioteca</span></a>
+  <div class="lang-toggle" role="group" aria-label="Langue / Idioma">
+    <button type="button" id="btn-fr" class="active" onclick="setLang('fr')" aria-pressed="true">FR</button>
+    <button type="button" id="btn-es" onclick="setLang('es')" aria-pressed="false">ES</button>
+  </div>
+</div>
+
+<header class="hero">
+  <a href="../../modules.html" class="home" aria-label="Menu" title="Menu"><i class="fa-solid fa-house"></i></a>
+  <div class="brand">DAR AL-KALIMAH · KALICARDS</div>
+  <div class="ar-title">مِيزَانُ الفِعْلِ : فَعَلَ</div>
+  <h1><span class="t-fr">Le gabarit du verbe</span><span class="t-es">El molde del verbo</span></h1>
+  <p class="t-fr">On n'apprend pas chaque verbe tout seul : on apprend <b>une règle</b> sur le moule <span class="ar">فَعَلَ</span> et on l'applique à <b>tous</b> les verbes. Et quand un verbe fait autrement, c'est toujours <b>sa racine</b> qui explique pourquoi.</p>
+  <p class="t-es">No aprendemos cada verbo por separado: aprendemos <b>una regla</b> sobre el molde <span class="ar">فَعَلَ</span> y la aplicamos a <b>todos</b> los verbos. Y cuando un verbo hace algo distinto, siempre es <b>su raíz</b> la que explica por qué.</p>
+</header>
+
+<!-- 1 -->
+<section class="card">
+  <h2><span class="num">1</span> <span class="t-fr">Le moule</span><span class="t-es">El molde</span> <span class="ar">ف ع ل</span></h2>
+  <p class="lead t-fr">Presque tous les verbes arabes ont <b>3 lettres de base</b> : c'est la <b>racine</b>. Le moule <span class="ar">فَعَلَ</span> les représente : <span class="ar r">ف</span> = 1ʳᵉ lettre, <span class="ar r">ع</span> = 2ᵉ, <span class="ar r">ل</span> = 3ᵉ.</p>
+  <p class="lead t-es">Casi todos los verbos árabes tienen <b>3 letras de base</b>: es la <b>raíz</b>. El molde <span class="ar">فَعَلَ</span> las representa: <span class="ar r">ف</span> = 1.ª letra, <span class="ar r">ع</span> = 2.ª, <span class="ar r">ل</span> = 3.ª.</p>
+  <div class="mould">
+    <div class="box"><span class="ar">ل</span><small>3</small></div>
+    <div class="box"><span class="ar">ع</span><small>2</small></div>
+    <div class="box"><span class="ar">ف</span><small>1</small></div>
+  </div>
+  <div class="same">
+    <div><span class="ar"><span class="r">كَتَبْ</span><span class="x">تُ</span></span><small class="t-fr">j'ai écrit</small><small class="t-es">escribí</small></div>
+    <div><span class="ar"><span class="r">دَخَلْ</span><span class="x">تُ</span></span><small class="t-fr">je suis entré(e)</small><small class="t-es">entré</small></div>
+    <div><span class="ar"><span class="r">فَتَحْ</span><span class="x">تُ</span></span><small class="t-fr">j'ai ouvert</small><small class="t-es">abrí</small></div>
+  </div>
+  <div class="bigmsg"><span class="t-fr">Trois verbes différents… un seul gabarit :</span><span class="t-es">Tres verbos distintos… un solo molde:</span> <span class="ar" style="font-size:1.8rem"><span class="r">فَعَلْ</span><span class="x">تُ</span></span></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--gold)"></i><span class="t-fr">les lettres de la racine</span><span class="t-es">las letras de la raíz</span></span>
+    <span><i class="dot" style="background:var(--bx)"></i><span class="t-fr">ce qu'on ajoute (la personne)</span><span class="t-es">lo que se añade (la persona)</span></span>
+  </div>
+</section>
+
+<!-- 2 PASSE -->
+<section class="card pb">
+  <h2><span class="num">2</span> <span class="t-fr">Le passé</span><span class="t-es">El pasado</span> <span class="ar">المَاضِي</span></h2>
+  <p class="lead t-fr">L'action est <b>terminée</b>. Le verbe s'habille <b>par la fin</b>. À gauche le gabarit, à droite ton verbe : <b>exactement la même règle</b>.</p>
+  <p class="lead t-es">La acción está <b>terminada</b>. El verbo se viste <b>por el final</b>. A un lado el molde, al otro tu verbo: <b>exactamente la misma regla</b>.</p>
+  <div class="pickbar" data-picker></div>
+  <table class="tbl" id="t-madi"></table>
+
+  <div class="exc-head"><i class="fa-solid fa-triangle-exclamation" style="color:var(--gold-light);font-size:1.3rem"></i><div><h3><span class="t-fr">Les exceptions du passé</span><span class="t-es">Las excepciones del pasado</span></h3><p class="t-fr">Certains verbes ont une lettre « faible » (<span class="ar">ا و ي</span>) ou une lettre doublée dans leur racine. Le moule reste le même… mais la racine bouge un peu.</p><p class="t-es">Algunos verbos tienen una letra «débil» (<span class="ar">ا و ي</span>) o una letra doble en su raíz. El molde es el mismo… pero la raíz se mueve un poco.</p></div></div>
+  <div id="x-madi"></div>
+</section>
+
+<!-- 3 PRESENT -->
+<section class="card pb">
+  <h2><span class="num">3</span> <span class="t-fr">Le présent</span><span class="t-es">El presente</span> <span class="ar">المُضَارِع</span></h2>
+  <p class="lead t-fr">L'action se passe <b>maintenant</b> ou <b>d'habitude</b>. Le verbe s'habille <b>par devant</b> (et parfois aussi à la fin).</p>
+  <p class="lead t-es">La acción ocurre <b>ahora</b> o <b>habitualmente</b>. El verbo se viste <b>por delante</b> (y a veces también al final).</p>
+  <div class="tip"><i class="fa-solid fa-key"></i> <b class="t-fr">La clé : les 4 lettres du début forment un mot</b><b class="t-es">La clave: las 4 letras del principio forman una palabra</b>
+    <div class="big-tip ar"><span class="x">أَ</span> <span class="x">نَ</span> <span class="x">يْ</span> <span class="x">تُ</span></div>
+    <span class="t-fr"><span class="ar x">أ</span> = je · <span class="ar x">ن</span> = nous · <span class="ar x">ي</span> = il, ils, elles · <span class="ar x">ت</span> = tu, elle, vous</span><span class="t-es"><span class="ar x">أ</span> = yo · <span class="ar x">ن</span> = nosotros · <span class="ar x">ي</span> = él, ellos, ellas · <span class="ar x">ت</span> = tú, ella, vosotros</span>
+  </div>
+  <div class="pickbar" data-picker></div>
+  <table class="tbl" id="t-mudari"></table>
+  <div class="tip"><i class="fa-solid fa-triangle-exclamation"></i> <span class="t-fr"><b>Attention au son du milieu :</b> dans le gabarit on écrit <span class="ar">يَفْعَلُ</span>, mais la 2ᵉ lettre peut prendre <b>a</b>, <b>ou</b> ou <b>i</b> : <span class="ar">يَفْتَحُ</span>، <span class="ar">يَكْتُبُ</span>، <span class="ar">يَجْلِسُ</span>. On l'apprend avec le verbe.</span><span class="t-es"><b>Ojo con el sonido del medio:</b> en el molde escribimos <span class="ar">يَفْعَلُ</span>, pero la 2.ª letra puede llevar <b>a</b>, <b>u</b> o <b>i</b>: <span class="ar">يَفْتَحُ</span>، <span class="ar">يَكْتُبُ</span>، <span class="ar">يَجْلِسُ</span>. Se aprende con el verbo.</span></div>
+
+  <div class="exc-head"><i class="fa-solid fa-triangle-exclamation" style="color:var(--gold-light);font-size:1.3rem"></i><div><h3><span class="t-fr">Les exceptions du présent</span><span class="t-es">Las excepciones del presente</span></h3><p class="t-fr">Au présent, la lettre faible cachée de la racine se montre… ou disparaît.</p><p class="t-es">En presente, la letra débil escondida de la raíz aparece… o desaparece.</p></div></div>
+  <div id="x-mudari"></div>
+</section>
+
+<!-- 4 IMPERATIF -->
+<section class="card pb">
+  <h2><span class="num">4</span> <span class="t-fr">L'impératif</span><span class="t-es">El imperativo</span> <span class="ar">الأَمْر</span></h2>
+  <p class="lead t-fr">On donne un <b>ordre</b> ou un <b>conseil</b>, toujours à quelqu'un en face : <span class="ar">أَنْتَ، أَنْتِ، أَنْتُمْ، أَنْتُنَّ</span>. On le fabrique à partir du présent, en 3 étapes :</p>
+  <p class="lead t-es">Damos una <b>orden</b> o un <b>consejo</b>, siempre a alguien delante: <span class="ar">أَنْتَ، أَنْتِ، أَنْتُمْ، أَنْتُنَّ</span>. Se fabrica a partir del presente, en 3 pasos:</p>
+  <div class="steps" id="amr-steps"></div>
+  <div class="pickbar" data-picker></div>
+  <table class="tbl" id="t-amr"></table>
+  <div class="tip"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="t-fr"><b>L'alif du début :</b> si le milieu fait « ou » (<span class="ar">يَكْتُبُ</span>) → <span class="ar x">اُكْتُبْ</span>. Sinon (« a » ou « i ») → <span class="ar x">اِفْتَحْ</span>، <span class="ar x">اِجْلِسْ</span>.</span><span class="t-es"><b>El alif inicial:</b> si el medio suena «u» (<span class="ar">يَكْتُبُ</span>) → <span class="ar x">اُكْتُبْ</span>. Si no («a» o «i») → <span class="ar x">اِفْتَحْ</span>، <span class="ar x">اِجْلِسْ</span>.</span></div>
+  <div class="tip"><i class="fa-solid fa-book-quran"></i> <span class="t-fr"><b>Tu le connais déjà :</b> le premier mot révélé du Coran est un impératif :</span><span class="t-es"><b>Ya lo conoces:</b> la primera palabra revelada del Corán es un imperativo:</span> <span class="ar x" style="font-size:1.6rem">اِقْرَأْ</span> — <span class="ar">قَرَأَ – يَقْرَأُ</span></div>
+
+  <div class="exc-head"><i class="fa-solid fa-triangle-exclamation" style="color:var(--gold-light);font-size:1.3rem"></i><div><h3><span class="t-fr">Les exceptions de l'impératif</span><span class="t-es">Las excepciones del imperativo</span></h3><p class="t-fr">C'est ici qu'on trouve les plus connues : <span class="ar">قُلْ</span>، <span class="ar">كُلْ</span>، <span class="ar">خُذْ</span>… Elles viennent toutes du présent et de la racine.</p><p class="t-es">Aquí están las más conocidas: <span class="ar">قُلْ</span>، <span class="ar">كُلْ</span>، <span class="ar">خُذْ</span>… Todas vienen del presente y de la raíz.</p></div></div>
+  <div id="x-amr"></div>
+</section>
+
+<!-- 5 JEU -->
+<section class="card pb">
+  <h2><span class="num">5</span> <span class="t-fr">À toi de jouer !</span><span class="t-es">¡Te toca!</span> <i class="fa-solid fa-gamepad"></i></h2>
+  <p class="lead t-fr">Pense d'abord au gabarit et à la racine, puis réponds. Touche le bouton pour vérifier.</p>
+  <p class="lead t-es">Piensa primero en el molde y en la raíz, y luego responde. Toca el botón para comprobar.</p>
+  <div class="game" id="game"></div>
+</section>
+
+<footer class="foot">
+  <div class="brand">DAR AL-KALIMAH</div>
+  <span class="t-fr">Fiche préparée par Houda pour les élèves de Dar Al-Kalimah</span><span class="t-es">Ficha preparada por Houda para los alumnos de Dar Al-Kalimah</span>
+</footer>
+</div>
+
+<script>
+const F="َ",D="ُ",K="ِ",S="ْ";
+const PR=[
+ {ar:"أَنَا",fr:["je","moi"],es:["yo","yo"]},
+ {ar:"أَنْتَ",fr:["tu","garçon"],es:["tú","chico"]},
+ {ar:"أَنْتِ",fr:["tu","fille"],es:["tú","chica"]},
+ {ar:"هُوَ",fr:["il","lui"],es:["él","él"]},
+ {ar:"هِيَ",fr:["elle","elle"],es:["ella","ella"]},
+ {ar:"نَحْنُ",fr:["nous","nous"],es:["nosotros","nosotros/as"]},
+ {ar:"أَنْتُمْ",fr:["vous","hommes / mixte"],es:["vosotros","hombres / mixto"]},
+ {ar:"أَنْتُنَّ",fr:["vous","femmes"],es:["vosotras","mujeres"]},
+ {ar:"هُمْ",fr:["ils","eux"],es:["ellos","ellos"]},
+ {ar:"هُنَّ",fr:["elles","elles"],es:["ellas","ellas"]}
+];
+const g=s=>`<span class="r">${s}</span>`, x=s=>`<span class="x">${s}</span>`;
+const VERBS=[
+ {r:["ك","ت","ب"],v:"u",fr:"écrire",es:"escribir"},
+ {r:["ف","ت","ح"],v:"a",fr:"ouvrir",es:"abrir"},
+ {r:["ج","ل","س"],v:"i",fr:"s'asseoir",es:"sentarse"},
+ {r:["ذ","ه","ب"],v:"a",fr:"aller, partir",es:"ir, irse"},
+ {r:["د","ر","س"],v:"u",fr:"étudier",es:"estudiar"},
+ {r:["د","خ","ل"],v:"u",fr:"entrer",es:"entrar"},
+ {r:["ش","ر","ب"],v:"a",m:"i",fr:"boire",es:"beber"}
+];
+const GABV={r:["ف","ع","ل"],v:"a"};
+const VOW={a:F,u:D,i:K};
+const MADI_SUF=[[S,"تُ"],[S,"تَ"],[S,"تِ"],[F,""],[F,"تْ"],[S,"نَا"],[S,"تُمْ"],[S,"تُنَّ"],[D,"وا"],[S,"نَ"]];
+const MUD_AFF=[["أَ",D],["تَ",D],["تَ",K+"ينَ"],["يَ",D],["تَ",D],["نَ",D],["تَ",D+"ونَ"],["تَ",S+"نَ"],["يَ",D+"ونَ"],["يَ",S+"نَ"]];
+const AMR_AFF=[[1,S],[2,K+"ي"],[6,D+"وا"],[7,S+"نَ"]];
+const madi=(v,k)=>{const[a,b,c]=v.r;const mv=VOW[v.m||"a"];return g(a+F+b+mv+c)+x(MADI_SUF[k][0]+MADI_SUF[k][1]);};
+const mud=(v,k)=>{const[a,b,c]=v.r;return x(MUD_AFF[k][0])+g(a+S+b+VOW[v.v]+c)+x(MUD_AFF[k][1]);};
+const amr=(v,i)=>{const[a,b,c]=v.r;const al="ا"+(v.v==="u"?D:K);const e=AMR_AFF.find(z=>z[0]===i)[1];return x(al)+g(a+S+b+VOW[v.v]+c)+x(e);};
+const vname=v=>v.r[0]+F+v.r[1]+VOW[v.m||"a"]+v.r[2]+F;
+const vpres=v=>"يَ"+v.r[0]+S+v.r[1]+VOW[v.v]+v.r[2]+D;
+let cur=0;
+const head=`<thead><tr><td></td><td></td><td><span class="t-fr">gabarit</span><span class="t-es">molde</span></td><td></td><td><span class="t-fr">ton verbe</span><span class="t-es">tu verbo</span></td></tr></thead>`;
+const who=k=>`<td class="who"><span class="t-fr"><b>${PR[k].fr[0]}</b><span>${PR[k].fr[1]}</span></span><span class="t-es"><b>${PR[k].es[0]}</b><span>${PR[k].es[1]}</span></span></td><td class="pn">${PR[k].ar}</td>`;
+function render(){
+ const v=VERBS[cur];
+ document.querySelectorAll("[data-picker] .picker button").forEach(b=>b.classList.toggle("on",+b.dataset.i===cur));
+ document.querySelectorAll("[data-picker] .vinfo").forEach(e=>e.innerHTML=`<span class="ar">${vname(v)} – ${vpres(v)}</span> · <span class="t-fr">« ${v.fr} »</span><span class="t-es">«${v.es}»</span> · <span class="t-fr">racine</span><span class="t-es">raíz</span> <span class="ar r">${v.r.join(" · ")}</span>`);
+ document.getElementById("t-madi").innerHTML=head+"<tbody>"+[...Array(10).keys()].map(k=>`<tr${k===3?' class="base"':''}>${who(k)}<td class="gab">${madi(GABV,k)}</td><td class="eq">=</td><td class="vb">${madi(v,k)}</td></tr>`).join("")+"</tbody>";
+ document.getElementById("t-mudari").innerHTML=head+"<tbody>"+[...Array(10).keys()].map(k=>`<tr${k===3?' class="base"':''}>${who(k)}<td class="gab">${mud(GABV,k)}</td><td class="eq">=</td><td class="vb">${mud(v,k)}</td></tr>`).join("")+"</tbody>";
+ document.getElementById("t-amr").innerHTML=head+"<tbody>"+[1,2,6,7].map(k=>`<tr>${who(k)}<td class="gab">${amr(GABV,k)}</td><td class="eq">=</td><td class="vb">${amr(v,k)}</td></tr>`).join("")+"</tbody>";
+ const[a,b,c]=v.r,V=VOW[v.v],al="ا"+(v.v==="u"?D:K);
+ const G=GABV.r;
+ document.getElementById("amr-steps").innerHTML=`
+  <div class="step"><span class="stepnum">1</span><div><b class="t-fr">Je pars du présent avec « tu »</b><b class="t-es">Parto del presente con «tú»</b><div class="flow"><span class="ar">${x("تَ")+g(G[0]+S+G[1]+F+G[2])+x(D)}</span> <b style="color:var(--gold);margin:0 10px">=</b> <span class="ar">${x("تَ")+g(a+S+b+V+c)+x(D)}</span></div></div></div>
+  <div class="step"><span class="stepnum">2</span><div><b class="t-fr">J'enlève le <span class="ar x">تَ</span> et je mets un soukoun à la fin</b><b class="t-es">Quito la <span class="ar x">تَ</span> y pongo un sukún al final</b><div class="flow"><span class="ar">${g(G[0]+S+G[1]+F+G[2])+x(S)}</span> <b style="color:var(--gold);margin:0 10px">=</b> <span class="ar">${g(a+S+b+V+c)+x(S)}</span></div><span class="t-fr">Problème : un mot arabe ne commence jamais par un soukoun !</span><span class="t-es">Problema: ¡una palabra árabe nunca empieza con sukún!</span></div></div>
+  <div class="step"><span class="stepnum">3</span><div><b class="t-fr">J'ajoute un alif devant pour m'appuyer</b><b class="t-es">Añado un alif delante para apoyarme</b><div class="flow"><span class="ar">${x("اِ")+g(G[0]+S+G[1]+F+G[2])+x(S)}</span> <b style="color:var(--gold);margin:0 10px">=</b> <span class="ar">${x(al)+g(a+S+b+V+c)+x(S)}</span></div></div></div>`;
+}
+document.querySelectorAll("[data-picker]").forEach(el=>{
+ el.innerHTML=`<div class="lab"><i class="fa-solid fa-hand-pointer"></i> <span class="t-fr">Choisis ton verbe</span><span class="t-es">Elige tu verbo</span></div><div class="picker">${VERBS.map((v,i)=>`<button type="button" data-i="${i}">${vname(v)}</button>`).join("")}</div><div class="vinfo"></div>`;
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render();});
+});
+render();
+
+/* ===== EXCEPTIONS ===== */
+const P10=PR.map(p=>p.ar), P4=[PR[1].ar,PR[2].ar,PR[6].ar,PR[7].ar];
+const EXC={
+madi:[
+ {fr:"Le verbe « creux » : une lettre faible au milieu",es:"El verbo «hueco»: una letra débil en el medio",
+  verbs:[
+   {v:"قَالَ",root:["ق","و","ل"],w:1,tr:["dire","decir"],forms:["قُلْتُ","قُلْتَ","قُلْتِ","قَالَ","قَالَتْ","قُلْنَا","قُلْتُمْ","قُلْتُنَّ","قَالُوا","قُلْنَ"],hl:[0,1,2,5,6,7,9]},
+   {v:"بَاعَ",root:["ب","ي","ع"],w:1,tr:["vendre","vender"],forms:["بِعْتُ","بِعْتَ","بِعْتِ","بَاعَ","بَاعَتْ","بِعْنَا","بِعْتُمْ","بِعْتُنَّ","بَاعُوا","بِعْنَ"],hl:[0,1,2,5,6,7,9]}],
+  what:{fr:"Avec <span class='ar'>هُوَ، هِيَ، هُمْ</span>, l'alif reste : <span class='ar'>قَالَ، قَالَتْ، قَالُوا</span>. Avec toutes les autres personnes, il disparaît : <span class='ar'>قُلْتُ</span>، <span class='ar'>بِعْتُ</span>.",es:"Con <span class='ar'>هُوَ، هِيَ، هُمْ</span>, el alif se queda: <span class='ar'>قَالَ، قَالَتْ، قَالُوا</span>. Con todas las demás personas, desaparece: <span class='ar'>قُلْتُ</span>، <span class='ar'>بِعْتُ</span>."},
+  why:{fr:"Regarde la racine : <span class='ar'>ق و ل</span>. Le <span class='ar'>و</span> du milieu se cache dans l'alif de <span class='ar'>قَالَ</span>. Quand la terminaison commence par un soukoun (<span class='ar'>ـْتُ، ـْنَا…</span>), l'alif long ne peut pas rester : il tombe et laisse une petite voyelle qui rappelle la racine. <span class='ar'>و</span> → <span class='ar'>ـُ</span> (<span class='ar'>قُلْتُ</span>) ; <span class='ar'>ي</span> → <span class='ar'>ـِ</span> (<span class='ar'>بِعْتُ</span>).",
+       es:"Mira la raíz: <span class='ar'>ق و ل</span>. La <span class='ar'>و</span> del medio se esconde en el alif de <span class='ar'>قَالَ</span>. Cuando la terminación empieza con sukún (<span class='ar'>ـْتُ، ـْنَا…</span>), el alif largo no puede quedarse: se cae y deja una vocal corta que recuerda la raíz. <span class='ar'>و</span> → <span class='ar'>ـُ</span> (<span class='ar'>قُلْتُ</span>); <span class='ar'>ي</span> → <span class='ar'>ـِ</span> (<span class='ar'>بِعْتُ</span>)."},
+  hl:{fr:"l'alif est tombé",es:"el alif se ha caído"}},
+ {fr:"Lettre faible à la fin",es:"Letra débil al final",
+  verbs:[
+   {v:"مَشَى",root:["م","ش","ي"],w:2,tr:["marcher","caminar"],forms:["مَشَيْتُ","مَشَيْتَ","مَشَيْتِ","مَشَى","مَشَتْ","مَشَيْنَا","مَشَيْتُمْ","مَشَيْتُنَّ","مَشَوْا","مَشَيْنَ"],hl:[0,1,2,5,6,7,9]},
+   {v:"دَعَا",root:["د","ع","و"],w:2,tr:["invoquer, appeler","invocar, llamar"],forms:["دَعَوْتُ","دَعَوْتَ","دَعَوْتِ","دَعَا","دَعَتْ","دَعَوْنَا","دَعَوْتُمْ","دَعَوْتُنَّ","دَعَوْا","دَعَوْنَ"],hl:[0,1,2,5,6,7,9]}],
+  what:{fr:"Avec <span class='ar'>تُ، تَ، تِ، نَا، تُمْ، تُنَّ، نَ</span>, la lettre de la racine <b>réapparaît</b> : <span class='ar'>مَشَيْتُ</span>، <span class='ar'>دَعَوْتُ</span>. Avec <span class='ar'>هِيَ</span> et <span class='ar'>هُمْ</span>, elle disparaît : <span class='ar'>مَشَتْ، مَشَوْا</span>.",es:"Con <span class='ar'>تُ، تَ، تِ، نَا، تُمْ، تُنَّ، نَ</span>, la letra de la raíz <b>reaparece</b>: <span class='ar'>مَشَيْتُ</span>، <span class='ar'>دَعَوْتُ</span>. Con <span class='ar'>هِيَ</span> y <span class='ar'>هُمْ</span>, desaparece: <span class='ar'>مَشَتْ، مَشَوْا</span>."},
+  why:{fr:"Racine <span class='ar'>م ش ي</span> et <span class='ar'>د ع و</span> : la 3ᵉ lettre se cache dans le <span class='ar'>ى</span> / <span class='ar'>ا</span> final. Dès qu'on ajoute une terminaison, elle reprend sa vraie forme : <span class='ar'>ي</span> pour <span class='ar'>مَشَى</span>, <span class='ar'>و</span> pour <span class='ar'>دَعَا</span>. C'est la racine qui te dit laquelle mettre.",
+       es:"Raíz <span class='ar'>م ش ي</span> y <span class='ar'>د ع و</span>: la 3.ª letra se esconde en la <span class='ar'>ى</span> / <span class='ar'>ا</span> final. En cuanto añadimos una terminación, recupera su forma real: <span class='ar'>ي</span> para <span class='ar'>مَشَى</span>, <span class='ar'>و</span> para <span class='ar'>دَعَا</span>. Es la raíz la que te dice cuál poner."},
+  hl:{fr:"la lettre de la racine réapparaît",es:"la letra de la raíz reaparece"}},
+ {fr:"Lettre doublée",es:"Letra doble",
+  verbs:[{v:"مَدَّ",root:["م","د","د"],w:-2,tr:["tendre, étendre","extender"],forms:["مَدَدْتُ","مَدَدْتَ","مَدَدْتِ","مَدَّ","مَدَّتْ","مَدَدْنَا","مَدَدْتُمْ","مَدَدْتُنَّ","مَدُّوا","مَدَدْنَ"],hl:[0,1,2,5,6,7,9]}],
+  what:{fr:"<span class='ar'>مَدَّ</span> devient <span class='ar'>مَدَدْتُ</span> : les deux <span class='ar'>د</span> se séparent.",es:"<span class='ar'>مَدَّ</span> se convierte en <span class='ar'>مَدَدْتُ</span>: las dos <span class='ar'>د</span> se separan."},
+  why:{fr:"Racine <span class='ar'>م د د</span> : la 2ᵉ et la 3ᵉ lettre sont pareilles, alors on les colle avec une chadda (<span class='ar'>ـدَّ</span>). Mais devant une terminaison qui commence par un soukoun, elles ne peuvent plus rester collées : on revoit les 3 lettres de la racine.",
+       es:"Raíz <span class='ar'>م د د</span>: la 2.ª y la 3.ª letra son iguales, así que se pegan con una shadda (<span class='ar'>ـدَّ</span>). Pero delante de una terminación que empieza con sukún, ya no pueden estar pegadas: volvemos a ver las 3 letras de la raíz."},
+  hl:{fr:"les deux د se séparent",es:"las dos د se separan"}}
+],
+mudari:[
+ {fr:"Le verbe « creux » : la lettre cachée revient",es:"El verbo «hueco»: la letra escondida vuelve",
+  verbs:[
+   {v:"قَالَ – يَقُولُ",root:["ق","و","ل"],w:1,tr:["dire","decir"],forms:["أَقُولُ","تَقُولُ","تَقُولِينَ","يَقُولُ","تَقُولُ","نَقُولُ","تَقُولُونَ","تَقُلْنَ","يَقُولُونَ","يَقُلْنَ"],hl:[0,1,2,3,4,5,6,8]},
+   {v:"بَاعَ – يَبِيعُ",root:["ب","ي","ع"],w:1,tr:["vendre","vender"],forms:["أَبِيعُ","تَبِيعُ","تَبِيعِينَ","يَبِيعُ","تَبِيعُ","نَبِيعُ","تَبِيعُونَ","تَبِعْنَ","يَبِيعُونَ","يَبِعْنَ"],hl:[0,1,2,3,4,5,6,8]}],
+  what:{fr:"Le <span class='ar'>و</span> ou le <span class='ar'>ي</span> de la racine se montre : <span class='ar'>يَقُولُ</span>، <span class='ar'>يَبِيعُ</span>. Seulement avec <span class='ar'>نَ</span> des femmes, il se raccourcit : <span class='ar'>يَقُلْنَ</span>.",es:"La <span class='ar'>و</span> o la <span class='ar'>ي</span> de la raíz aparece: <span class='ar'>يَقُولُ</span>، <span class='ar'>يَبِيعُ</span>. Solo con la <span class='ar'>نَ</span> femenina se acorta: <span class='ar'>يَقُلْنَ</span>."},
+  why:{fr:"Au passé, la lettre du milieu se cachait dans l'alif (<span class='ar'>قَالَ</span>). Au présent, elle sort de sa cachette : on voit enfin la vraie racine <span class='ar'>ق و ل</span> dans <span class='ar'>يَقُولُ</span>, et <span class='ar'>ب ي ع</span> dans <span class='ar'>يَبِيعُ</span>.",
+       es:"En pasado, la letra del medio se escondía en el alif (<span class='ar'>قَالَ</span>). En presente sale de su escondite: por fin vemos la raíz real <span class='ar'>ق و ل</span> en <span class='ar'>يَقُولُ</span>, y <span class='ar'>ب ي ع</span> en <span class='ar'>يَبِيعُ</span>."},
+  hl:{fr:"la lettre de la racine se montre",es:"la letra de la raíz aparece"}},
+ {fr:"Lettre faible à la fin : pas de damma",es:"Letra débil al final: sin damma",
+  verbs:[
+   {v:"مَشَى – يَمْشِي",root:["م","ش","ي"],w:2,tr:["marcher","caminar"],forms:["أَمْشِي","تَمْشِي","تَمْشِينَ","يَمْشِي","تَمْشِي","نَمْشِي","تَمْشُونَ","تَمْشِينَ","يَمْشُونَ","يَمْشِينَ"],hl:[0,1,3,4,5]},
+   {v:"دَعَا – يَدْعُو",root:["د","ع","و"],w:2,tr:["invoquer, appeler","invocar, llamar"],forms:["أَدْعُو","تَدْعُو","تَدْعِينَ","يَدْعُو","تَدْعُو","نَدْعُو","تَدْعُونَ","تَدْعُونَ","يَدْعُونَ","يَدْعُونَ"],hl:[0,1,3,4,5]}],
+  what:{fr:"Le verbe finit par une voyelle longue : <span class='ar'>يَمْشِي</span>، <span class='ar'>يَدْعُو</span>. On ne met pas de damma <span class='ar'>ـُ</span> dessus comme dans <span class='ar'>يَفْعَلُ</span>.",es:"El verbo termina en vocal larga: <span class='ar'>يَمْشِي</span>، <span class='ar'>يَدْعُو</span>. No se le pone damma <span class='ar'>ـُ</span> como en <span class='ar'>يَفْعَلُ</span>."},
+  why:{fr:"La 3ᵉ lettre de la racine est <span class='ar'>ي</span> (<span class='ar'>م ش ي</span>) ou <span class='ar'>و</span> (<span class='ar'>د ع و</span>). Elle est déjà une voyelle longue : on la garde telle quelle à la fin du verbe.",
+       es:"La 3.ª letra de la raíz es <span class='ar'>ي</span> (<span class='ar'>م ش ي</span>) o <span class='ar'>و</span> (<span class='ar'>د ع و</span>). Ya es una vocal larga: se queda tal cual al final del verbo."},
+  hl:{fr:"il finit par la lettre de la racine, sans damma",es:"termina con la letra de la raíz, sin damma"}},
+ {fr:"Un و au début de la racine",es:"Una و al principio de la raíz",
+  verbs:[{v:"وَقَفَ – يَقِفُ",root:["و","ق","ف"],w:0,tr:["s'arrêter, se tenir debout","pararse, ponerse de pie"],forms:["أَقِفُ","تَقِفُ","تَقِفِينَ","يَقِفُ","تَقِفُ","نَقِفُ","تَقِفُونَ","تَقِفْنَ","يَقِفُونَ","يَقِفْنَ"],hl:[0,1,2,3,4,5,6,7,8,9]},
+         {v:"وَصَلَ – يَصِلُ",root:["و","ص","ل"],w:0,tr:["arriver","llegar"],forms:["أَصِلُ","تَصِلُ","تَصِلِينَ","يَصِلُ","تَصِلُ","نَصِلُ","تَصِلُونَ","تَصِلْنَ","يَصِلُونَ","يَصِلْنَ"],hl:[0,1,2,3,4,5,6,7,8,9]}],
+  what:{fr:"Au passé, rien de spécial (<span class='ar'>وَقَفْتُ</span>). Au présent, le <span class='ar'>و</span> du début <b>tombe</b> : <span class='ar'>يَقِفُ</span>, et pas « يَوْقِفُ ».",es:"En pasado, nada especial (<span class='ar'>وَقَفْتُ</span>). En presente, la <span class='ar'>و</span> del principio <b>se cae</b>: <span class='ar'>يَقِفُ</span>, y no «يَوْقِفُ»."},
+  why:{fr:"Racine <span class='ar'>و ق ف</span> : le <span class='ar'>و</span> est faible, et au présent il se retrouve coincé entre <span class='ar'>يَـ</span> et un « i » (<span class='ar'>يَوْقِفُ</span>) : c'est trop lourd à dire, alors il disparaît. Il reste <span class='ar'>ق ف</span>.",
+       es:"Raíz <span class='ar'>و ق ف</span>: la <span class='ar'>و</span> es débil, y en presente queda atrapada entre <span class='ar'>يَـ</span> y una «i» (<span class='ar'>يَوْقِفُ</span>): es demasiado pesado de decir, así que desaparece. Quedan <span class='ar'>ق ف</span>."},
+  hl:{fr:"le و de la racine est tombé",es:"la و de la raíz se ha caído"}},
+ {fr:"Lettre doublée",es:"Letra doble",
+  verbs:[{v:"مَدَّ – يَمُدُّ",root:["م","د","د"],w:-2,tr:["tendre, étendre","extender"],forms:["أَمُدُّ","تَمُدُّ","تَمُدِّينَ","يَمُدُّ","تَمُدُّ","نَمُدُّ","تَمُدُّونَ","تَمْدُدْنَ","يَمُدُّونَ","يَمْدُدْنَ"],hl:[7,9]}],
+  what:{fr:"Les deux <span class='ar'>د</span> restent collés : <span class='ar'>يَمُدُّ</span>. Sauf avec <span class='ar'>نَ</span> des femmes : <span class='ar'>يَمْدُدْنَ</span>.",es:"Las dos <span class='ar'>د</span> siguen pegadas: <span class='ar'>يَمُدُّ</span>. Salvo con la <span class='ar'>نَ</span> femenina: <span class='ar'>يَمْدُدْنَ</span>."},
+  why:{fr:"Même raison qu'au passé : devant un soukoun, les deux lettres pareilles de la racine <span class='ar'>م د د</span> se séparent.",es:"La misma razón que en pasado: delante de un sukún, las dos letras iguales de la raíz <span class='ar'>م د د</span> se separan."},
+  hl:{fr:"les deux د se séparent",es:"las dos د se separan"}}
+],
+amr:[
+ {fr:"Le verbe « creux » : قُلْ",es:"El verbo «hueco»: قُلْ",
+  verbs:[
+   {v:"قَالَ – يَقُولُ",root:["ق","و","ل"],w:1,tr:["dire","decir"],forms:["قُلْ","قُولِي","قُولُوا","قُلْنَ"],hl:[0,3]},
+   {v:"بَاعَ – يَبِيعُ",root:["ب","ي","ع"],w:1,tr:["vendre","vender"],forms:["بِعْ","بِيعِي","بِيعُوا","بِعْنَ"],hl:[0,3]},
+   {v:"نَامَ – يَنَامُ",root:["ن","و","م"],w:1,tr:["dormir","dormir"],forms:["نَمْ","نَامِي","نَامُوا","نَمْنَ"],hl:[0,3]}],
+  what:{fr:"Pas d'alif au début, et la lettre longue disparaît avec <span class='ar'>أَنْتَ</span> et <span class='ar'>أَنْتُنَّ</span> : <span class='ar'>قُلْ</span>، <span class='ar'>بِعْ</span>. Elle revient avec <span class='ar'>ي</span> et <span class='ar'>وا</span> : <span class='ar'>قُولِي</span>، <span class='ar'>قُولُوا</span>.",es:"Sin alif al principio, y la letra larga desaparece con <span class='ar'>أَنْتَ</span> y <span class='ar'>أَنْتُنَّ</span>: <span class='ar'>قُلْ</span>، <span class='ar'>بِعْ</span>. Vuelve con <span class='ar'>ي</span> y <span class='ar'>وا</span>: <span class='ar'>قُولِي</span>، <span class='ar'>قُولُوا</span>."},
+  why:{fr:"On suit les 3 étapes : <span class='ar'>تَقُولُ</span> → on enlève <span class='ar'>تَ</span> → <span class='ar'>قُولْ</span>. Le <span class='ar'>ق</span> a déjà une voyelle, donc <b>pas besoin d'alif</b>. Mais le <span class='ar'>و</span> long suivi d'un soukoun, c'est impossible : le <span class='ar'>و</span> de la racine <span class='ar'>ق و ل</span> tombe et laisse sa trace, la damma : <span class='ar'>قُلْ</span>.",
+       es:"Seguimos los 3 pasos: <span class='ar'>تَقُولُ</span> → quitamos <span class='ar'>تَ</span> → <span class='ar'>قُولْ</span>. La <span class='ar'>ق</span> ya tiene vocal, así que <b>no hace falta alif</b>. Pero una <span class='ar'>و</span> larga seguida de sukún es imposible: la <span class='ar'>و</span> de la raíz <span class='ar'>ق و ل</span> se cae y deja su huella, la damma: <span class='ar'>قُلْ</span>."},
+  hl:{fr:"la lettre longue est tombée",es:"la letra larga se ha caído"}},
+ {fr:"Lettre faible à la fin : elle tombe",es:"Letra débil al final: se cae",
+  verbs:[
+   {v:"مَشَى – يَمْشِي",root:["م","ش","ي"],w:2,tr:["marcher","caminar"],forms:["اِمْشِ","اِمْشِي","اِمْشُوا","اِمْشِينَ"],hl:[0]},
+   {v:"دَعَا – يَدْعُو",root:["د","ع","و"],w:2,tr:["invoquer, appeler","invocar, llamar"],forms:["اُدْعُ","اُدْعِي","اُدْعُوا","اُدْعُونَ"],hl:[0]}],
+  what:{fr:"Avec <span class='ar'>أَنْتَ</span>, la dernière lettre disparaît : <span class='ar'>اِمْشِ</span>، <span class='ar'>اُدْعُ</span>.",es:"Con <span class='ar'>أَنْتَ</span>, la última letra desaparece: <span class='ar'>اِمْشِ</span>، <span class='ar'>اُدْعُ</span>."},
+  why:{fr:"Pour les autres verbes, on « coupe » la fin avec un soukoun (<span class='ar'>اُكْتُبْ</span>). Ici, la fin est la lettre faible de la racine (<span class='ar'>ي</span> de <span class='ar'>م ش ي</span>, <span class='ar'>و</span> de <span class='ar'>د ع و</span>) : couper, c'est la faire tomber. Il ne reste que sa petite voyelle : <span class='ar'>ـِ</span> pour <span class='ar'>ي</span>, <span class='ar'>ـُ</span> pour <span class='ar'>و</span>.",
+       es:"En los otros verbos, «cortamos» el final con un sukún (<span class='ar'>اُكْتُبْ</span>). Aquí, el final es la letra débil de la raíz (<span class='ar'>ي</span> de <span class='ar'>م ش ي</span>, <span class='ar'>و</span> de <span class='ar'>د ع و</span>): cortar es hacerla caer. Solo queda su vocal corta: <span class='ar'>ـِ</span> para <span class='ar'>ي</span>, <span class='ar'>ـُ</span> para <span class='ar'>و</span>."},
+  hl:{fr:"la dernière lettre est tombée",es:"la última letra se ha caído"}},
+ {fr:"Un و au début : قِفْ",es:"Una و al principio: قِفْ",
+  verbs:[{v:"وَقَفَ – يَقِفُ",root:["و","ق","ف"],w:0,tr:["s'arrêter","pararse"],forms:["قِفْ","قِفِي","قِفُوا","قِفْنَ"],hl:[0,1,2,3]},
+         {v:"وَصَلَ – يَصِلُ",root:["و","ص","ل"],w:0,tr:["arriver, relier","llegar, unir"],forms:["صِلْ","صِلِي","صِلُوا","صِلْنَ"],hl:[0,1,2,3]}],
+  what:{fr:"Pas d'alif et pas de <span class='ar'>و</span> : <span class='ar'>قِفْ</span> (arrête-toi !), <span class='ar'>صِلْ</span>.",es:"Sin alif y sin <span class='ar'>و</span>: <span class='ar'>قِفْ</span> (¡para!), <span class='ar'>صِلْ</span>."},
+  why:{fr:"Le <span class='ar'>و</span> de la racine <span class='ar'>و ق ف</span> était déjà tombé au présent (<span class='ar'>تَقِفُ</span>). On enlève <span class='ar'>تَ</span> : il reste <span class='ar'>قِفْ</span>, qui commence par une lettre avec voyelle. Donc pas besoin d'alif !",
+       es:"La <span class='ar'>و</span> de la raíz <span class='ar'>و ق ف</span> ya se había caído en presente (<span class='ar'>تَقِفُ</span>). Quitamos <span class='ar'>تَ</span>: queda <span class='ar'>قِفْ</span>, que empieza con una letra con vocal. ¡Así que no hace falta alif!"},
+  hl:{fr:"sans و et sans alif",es:"sin و y sin alif"}},
+ {fr:"Lettre doublée : مُدَّ",es:"Letra doble: مُدَّ",
+  verbs:[{v:"مَدَّ – يَمُدُّ",root:["م","د","د"],w:-2,tr:["tendre","extender"],forms:["مُدَّ","مُدِّي","مُدُّوا","اُمْدُدْنَ"],hl:[0,1,2]}],
+  what:{fr:"<span class='ar'>تَمُدُّ</span> → <span class='ar'>مُدَّ</span> : les deux <span class='ar'>د</span> restent collés, et pas besoin d'alif. (On entend aussi <span class='ar'>اُمْدُدْ</span>, c'est correct.)",es:"<span class='ar'>تَمُدُّ</span> → <span class='ar'>مُدَّ</span>: las dos <span class='ar'>د</span> siguen pegadas, y no hace falta alif. (También se oye <span class='ar'>اُمْدُدْ</span>, es correcto.)"},
+  why:{fr:"Dans <span class='ar'>تَمُدُّ</span>, le <span class='ar'>م</span> a une voyelle : quand on enlève <span class='ar'>تَ</span>, le mot commence bien. La racine <span class='ar'>م د د</span> garde ses deux <span class='ar'>د</span> collés par la chadda.",es:"En <span class='ar'>تَمُدُّ</span>, la <span class='ar'>م</span> tiene vocal: al quitar <span class='ar'>تَ</span>, la palabra empieza bien. La raíz <span class='ar'>م د د</span> mantiene sus dos <span class='ar'>د</span> pegadas por la shadda."},
+  hl:{fr:"sans alif",es:"sin alif"}},
+ {fr:"Les « stars » avec une hamza au début",es:"Las «estrellas» con hamza al principio",
+  verbs:[{v:"أَكَلَ – يَأْكُلُ",root:["ء","ك","ل"],w:0,tr:["manger","comer"],forms:["كُلْ","كُلِي","كُلُوا","كُلْنَ"],hl:[0,1,2,3]},
+         {v:"أَخَذَ – يَأْخُذُ",root:["ء","خ","ذ"],w:0,tr:["prendre","tomar"],forms:["خُذْ","خُذِي","خُذُوا","خُذْنَ"],hl:[0,1,2,3]},
+         {v:"أَمَرَ – يَأْمُرُ",root:["ء","م","ر"],w:0,tr:["ordonner","ordenar"],forms:["مُرْ","مُرِي","مُرُوا","مُرْنَ"],hl:[0,1,2,3]}],
+  what:{fr:"Selon la règle, on attendrait « اُؤْكُلْ ». Mais les Arabes disent tout simplement <span class='ar'>كُلْ</span> (mange !), <span class='ar'>خُذْ</span> (prends !), <span class='ar'>مُرْ</span> (ordonne !).",es:"Según la regla, esperaríamos «اُؤْكُلْ». Pero los árabes dicen simplemente <span class='ar'>كُلْ</span> (¡come!), <span class='ar'>خُذْ</span> (¡toma!), <span class='ar'>مُرْ</span> (¡ordena!)."},
+  why:{fr:"La 1ʳᵉ lettre de la racine est une hamza (<span class='ar'>ء ك ل</span>). Avec l'alif d'appui, on aurait deux hamzas collées au début : trop lourd ! Alors on enlève la hamza de la racine… et l'alif n'est plus nécessaire. Ces trois-là, on les apprend par cœur : on les entend partout, et même dans le Coran.",
+       es:"La 1.ª letra de la raíz es una hamza (<span class='ar'>ء ك ل</span>). Con el alif de apoyo tendríamos dos hamzas pegadas al principio: ¡demasiado pesado! Así que quitamos la hamza de la raíz… y el alif ya no hace falta. Estas tres se aprenden de memoria: se oyen en todas partes, incluso en el Corán."},
+  hl:{fr:"la hamza de la racine est tombée",es:"la hamza de la raíz se ha caído"}}
+]};
+function rootHtml(V){return `<div class="root"><span class="verb">${V.v}</span><span class="arrow"><i class="fa-solid fa-arrow-left"></i></span>${V.root.map((l,i)=>`<span class="rl${(V.w===i||(V.w===-2&&i>0))?' weak':''}">${l}</span>`).join("")}</div>`;}
+function verbBlock(V,tense){const pr=tense==="amr"?P4:P10;return `${rootHtml(V)}<div style="text-align:center;font-size:.82rem;color:var(--muted);margin-top:4px"><span class="t-fr">« ${V.tr[0]} »</span><span class="t-es">«${V.tr[1]}»</span></div><div class="chips${tense==="amr"?" c4":""}">${V.forms.map((f,i)=>`<div class="chip${V.hl.includes(i)?" hl":""}"><small>${pr[i]}</small><span>${f}</span></div>`).join("")}</div>`;}
+function excCard(E,tense,idx){
+ const id=`${tense}-${idx}`;
+ const tog=E.verbs.length>1?`<div class="vtog">${E.verbs.map((V,i)=>`<button type="button" class="${i?"":"on"}" data-c="${id}" data-i="${i}">${V.v.split(" – ")[0]}</button>`).join("")}</div>`:"";
+ return `<div class="exc"><div class="exc-top"><h4><span class="t-fr">${E.fr}</span><span class="t-es">${E.es}</span></h4>${tog}</div>
+ <div class="exc-body">${E.verbs.map((V,i)=>`<div class="vb-${id}${i?" alt":""}" data-i="${i}" style="${i?"display:none":""}">${verbBlock(V,tense)}</div>`).join("")}
+ <div class="hl-note"><i class="sw"></i><span class="t-fr">${E.hl.fr}</span><span class="t-es">${E.hl.es}</span></div>
+ <div class="what"><span class="t-fr">${E.what.fr}</span><span class="t-es">${E.what.es}</span></div>
+ <div class="why"><b><i class="fa-solid fa-seedling"></i> <span class="t-fr">Pourquoi ? Regarde la racine</span><span class="t-es">¿Por qué? Mira la raíz</span></b><br><span class="t-fr">${E.why.fr}</span><span class="t-es">${E.why.es}</span></div></div></div>`;}
+["madi","mudari","amr"].forEach(t=>{document.getElementById("x-"+t).innerHTML=EXC[t].map((E,i)=>excCard(E,t,i)).join("");});
+document.querySelectorAll(".vtog button").forEach(b=>b.onclick=()=>{
+ const id=b.dataset.c,i=b.dataset.i;
+ document.querySelectorAll(`.vtog button[data-c="${id}"]`).forEach(z=>z.classList.toggle("on",z===b));
+ document.querySelectorAll(`.vb-${id}`).forEach(z=>z.style.display=(z.dataset.i===i)?"":"none");
+});
+
+/* ===== JEU ===== */
+const GAME=[
+ {q:"هِيَ + ذَهَبَ",fr:"au passé",es:"en pasado",a:"ذَهَبَتْ",gab:"فَعَلَتْ"},
+ {q:"نَحْنُ + دَرَسَ – يَدْرُسُ",fr:"au présent",es:"en presente",a:"نَدْرُسُ",gab:"نَفْعَلُ"},
+ {q:"أَنْتِ + جَلَسَ – يَجْلِسُ",fr:"à l'impératif",es:"en imperativo",a:"اِجْلِسِي",gab:"اِفْعَلِي"},
+ {q:"أَنَا + قَالَ",fr:"au passé (exception !)",es:"en pasado (¡excepción!)",a:"قُلْتُ",nfr:"racine ق و ل : l'alif tombe → ـُ",nes:"raíz ق و ل: el alif se cae → ـُ"},
+ {q:"هُوَ + مَشَى",fr:"au présent (exception !)",es:"en presente (¡excepción!)",a:"يَمْشِي",nfr:"racine م ش ي : pas de damma sur le ي",nes:"raíz م ش ي: sin damma sobre la ي"},
+ {q:"أَنْتَ + وَقَفَ – يَقِفُ",fr:"à l'impératif (exception !)",es:"en imperativo (¡excepción!)",a:"قِفْ",nfr:"racine و ق ف : le و tombe, pas d'alif",nes:"raíz و ق ف: la و se cae, sin alif"}
+];
+document.getElementById("game").innerHTML=GAME.map(q=>`<div class="q"><div class="ask"><span class="ar">${q.q}</span><br><span class="t-fr">${q.fr}</span><span class="t-es">${q.es}</span></div>
+<button type="button" onclick="this.parentNode.classList.add('open')"><span class="t-fr">Voir la réponse</span><span class="t-es">Ver la respuesta</span></button>
+<div class="ans"><span class="ar x">${q.a}</span>${q.gab?`<small class="t-fr">= <span class="ar r" style="font-size:1.2rem">${q.gab}</span></small><small class="t-es">= <span class="ar r" style="font-size:1.2rem">${q.gab}</span></small>`:`<small class="t-fr">${q.nfr}</small><small class="t-es">${q.nes}</small>`}</div></div>`).join("");
+
+function setLang(l){
+ document.body.classList.remove("lang-fr","lang-es");document.body.classList.add("lang-"+l);
+ document.documentElement.lang=l;
+ ["fr","es"].forEach(k=>{const b=document.getElementById("btn-"+k);b.classList.toggle("active",k===l);b.setAttribute("aria-pressed",k===l);});
+ try{localStorage.setItem("dak_lang",l)}catch(_){}
+}
+try{const s=localStorage.getItem("dak_lang");if(s==="es"||s==="fr")setLang(s)}catch(_){}
+const qp=new URLSearchParams(location.search).get("lang");if(qp==="es"||qp==="fr")setLang(qp);
+</script>
+</body>
+</html>

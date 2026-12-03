@@ -221,6 +221,18 @@
       "partie": 2,
       "icone": "fa-solid fa-hand-point-right",
       "lien": "fiches/partie2/fiche-m18-imperatif.html"
+    },
+    {
+      "id": "fiche-gabarit-verbe-fr-es",
+      "titre_fr": "Le Gabarit du Verbe",
+      "sous_titre_fr": "Passé, Présent, Impératif & Exceptions (FR/ES)",
+      "titre_ar": "مِيزَانُ الفِعْلِ : فَعَلَ",
+      "description_fr": "Une seule règle sur le moule فَعَلَ pour conjuguer tous les verbes, le verbe en face du gabarit, et les exceptions de chaque temps expliquées par la racine (قَالَ، مَشَى، وَقَفَ، مَدَّ، أَكَلَ…).",
+      "description_es": "Una sola regla sobre el molde فَعَلَ para conjugar todos los verbos, el verbo frente al molde, y las excepciones de cada tiempo explicadas por la raíz (قَالَ، مَشَى، وَقَفَ، مَدَّ، أَكَلَ…).",
+      "type": "fiche",
+      "public": "tous",
+      "icone": "fa-solid fa-scale-balanced",
+      "lien": "fiches/fr-es/gabarit-verbe-fr-es.html"
     }
   ]
 }
