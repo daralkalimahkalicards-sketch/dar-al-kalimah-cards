@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAK Tadhkir</title>
+<meta name="description" content="DAK Tadhkir — prières, adhkar et programme, avec l'adhan à l'heure. Dar Al-Kalimah.">
+<meta name="theme-color" content="#5D1828">
+<link rel="icon" href="../logo-rond.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bordeaux: #5D1828; --or: #C8A462; --fond: #FFFFFF; --texte: #2B1A1E; --doux: #6B5A5E; --ligne: #EADFD2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font-family: Montserrat, system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; text-align: center; }
+  .langs { display: flex; justify-content: flex-end; gap: 6px; }
+  .langs button { font: 600 13px Montserrat, sans-serif; color: var(--bordeaux); background: #fff; border: 1px solid var(--ligne); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--bordeaux); border-color: var(--bordeaux); color: #fff; }
+  .logo { width: 104px; height: 104px; border-radius: 50%; border: 3px solid var(--or); object-fit: cover; margin: 18px auto 10px; display: block; }
+  h1 { font-family: Cinzel, serif; font-weight: 700; color: var(--bordeaux); font-size: 30px; margin: 4px 0 0; letter-spacing: .5px; }
+  .ar { font-family: Amiri, serif; color: var(--or); font-size: 26px; margin: 0 0 8px; }
+  .lead { color: var(--doux); margin: 0 0 26px; font-size: 15px; }
+  .opt { margin: 0 0 22px; }
+  .btn { display: block; width: 100%; text-decoration: none; font: 700 16px Montserrat, sans-serif; border-radius: 14px; padding: 16px 18px; border: 2px solid var(--bordeaux); color: var(--bordeaux); background: #fff; }
+  .btn.main { background: var(--bordeaux); color: #fff; box-shadow: 0 6px 18px rgba(93,24,40,.22); }
+  .btn.main::after { content: ""; display: block; height: 2px; width: 48px; margin: 8px auto 0; background: var(--or); border-radius: 2px; }
+  .note { font-size: 13px; color: var(--doux); margin: 8px 4px 0; }
+  .order { display: flex; flex-direction: column; }
+  .ios-first #opt-ios { order: -1; }
+  footer { margin-top: 30px; font-size: 12px; color: var(--doux); }
+  footer a { color: var(--bordeaux); }
+</style>
+</head>
+<body>
+<main>
+  <div class="langs" role="group" aria-label="Langue / Idioma">
+    <button type="button" id="b-fr" data-lang="fr" aria-pressed="true">FR</button>
+    <button type="button" id="b-es" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+
+  <img class="logo" src="../logo-rond.jpg" alt="Dar Al-Kalimah" width="104" height="104">
+  <h1>DAK Tadhkir</h1>
+  <p class="ar" lang="ar" dir="rtl">تَذْكِير</p>
+  <p class="lead" data-t="lead"></p>
+
+  <div class="order" id="order">
+    <div class="opt" id="opt-android">
+      <a class="btn main" id="btn-android" href="https://github.com/daralkalimahkalicards-sketch/dak-tadhkir/releases/download/apk/DAK-Tadhkir.apk" data-t="android"></a>
+      <p class="note" data-t="androidNote"></p>
+    </div>
+    <div class="opt" id="opt-ios">
+      <a class="btn" id="btn-ios" href="https://daralkalimahkalicards-sketch.github.io/dak-tadhkir/" data-t="ios"></a>
+      <p class="note" data-t="iosNote"></p>
+    </div>
+  </div>
+
+  <footer><a href="https://daralkalimah.com/">Dar Al-Kalimah</a></footer>
+</main>
+<script>
+(function () {
+  var T = {
+    fr: {
+      lead: "Tes prières, tes adhkar et ton programme, avec l'adhan à l'heure.",
+      android: "Installer l'appli (Android)",
+      androidNote: "Android peut afficher « source inconnue » : touche Paramètres, autorise, puis reviens et installe.",
+      ios: "Version iPhone / web",
+      iosNote: "Sur iPhone : ouvre-la dans Safari, touche Partager, puis « Sur l'écran d'accueil »."
+    },
+    es: {
+      lead: "Tus oraciones, tus adhkar y tu programa, con el adhan a su hora.",
+      android: "Instalar la app (Android)",
+      androidNote: "Android puede mostrar «origen desconocido»: toca Ajustes, permite, vuelve e instala.",
+      ios: "Versión iPhone / web",
+      iosNote: "En iPhone: ábrela en Safari, toca Compartir y luego «Añadir a pantalla de inicio»."
+    }
+  };
+
+  function saved() { try { return localStorage.getItem("dak-tadhkir-lang"); } catch (e) { return null; } }
+  function remember(l) { try { localStorage.setItem("dak-tadhkir-lang", l); } catch (e) {} }
+
+  function apply(l) {
+    document.documentElement.lang = l;
+    var els = document.querySelectorAll("[data-t]");
+    for (var i = 0; i < els.length; i++) els[i].textContent = T[l][els[i].getAttribute("data-t")];
+    document.getElementById("b-fr").setAttribute("aria-pressed", String(l === "fr"));
+    document.getElementById("b-es").setAttribute("aria-pressed", String(l === "es"));
+  }
+
+  var lang = saved() || ((navigator.language || "fr").slice(0, 2) === "es" ? "es" : "fr");
+  apply(lang);
+  document.querySelector(".langs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lang]");
+    if (!b) return;
+    lang = b.getAttribute("data-lang");
+    remember(lang);
+    apply(lang);
+  });
+
+  // Met en avant le bon bouton : iPhone/iPad -> version web, sinon Android.
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (isIOS && !/Android/i.test(ua)) {
+    document.getElementById("order").className = "order ios-first";
+    document.getElementById("btn-ios").className = "btn main";
+    document.getElementById("btn-android").className = "btn";
+  }
+})();
+</script>
+</body>
+</html>
