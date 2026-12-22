@@ -207,6 +207,11 @@ import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, query, where
 
 const ADMIN_EMAIL = "sunfertity2080@gmail.com";
 
+// SECURITE : toute donnee venant de la base est affichee comme du texte, jamais executee.
+// esc() = affichage dans la page ; jsId() = identifiant passe dans un onclick (a relire avec decodeURIComponent).
+const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const jsId = (v) => encodeURIComponent(String(v ?? '')).replace(/'/g, '%27');
+
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
   authDomain: "dar-al-kalimah.firebaseapp.com",
@@ -247,10 +252,10 @@ function renderList(listId, countId, docs, espace) {
   list.innerHTML = docs.map(d => `
     <div class="email-item">
       <div>
-        <div class="email-text">📧 ${d.email}</div>
+        <div class="email-text">📧 ${esc(d.email)}</div>
         ${d.addedAt ? `<div class="email-date">Ajoutée le ${new Date(d.addedAt.toDate()).toLocaleDateString('fr-FR')}</div>` : ''}
       </div>
-      <button class="btn btn-danger" onclick="removeEmail('${d.id}', '${d.email}', '${espace}')">Supprimer</button>
+      <button class="btn btn-danger" onclick="removeEmail(decodeURIComponent('${jsId(d.id)}'), decodeURIComponent('${jsId(d.email)}'), '${espace}')">Supprimer</button>
     </div>
   `).join('');
 }
@@ -266,7 +271,7 @@ async function loadEmails() {
     renderList('email-list', 'count', docs.filter(d => d.espace !== 'darija'), 'arabe');
     renderList('email-list-darija', 'count-darija', docs.filter(d => d.espace === 'darija'), 'darija');
   } catch(e) {
-    list.innerHTML = listD.innerHTML = `<div class="empty" style="color:#c0392b;">Erreur : ${e.message}<br><br>⚠️ Vérifie les règles Firestore (voir instructions ci-dessous).</div>`;
+    list.innerHTML = listD.innerHTML = `<div class="empty" style="color:#c0392b;">Erreur : ${esc(e.message)}<br><br>⚠️ Vérifie les règles Firestore (voir instructions ci-dessous).</div>`;
     document.getElementById('count').textContent = '!';
     document.getElementById('count-darija').textContent = '!';
   }

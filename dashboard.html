@@ -251,6 +251,11 @@ import { getModuleLockStatus, elementsManquants, SEUIL_REUSSITE } from "./module
 
 const EMAILS_PROF = ["sunfertity2080@gmail.com"];
 
+// SECURITE : toute donnee venant de la base est affichee comme du texte, jamais executee.
+// esc() = affichage dans la page ; jsId() = identifiant passe dans un onclick (a relire avec decodeURIComponent).
+const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const jsId = (v) => encodeURIComponent(String(v ?? '')).replace(/'/g, '%27');
+
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
   authDomain: "dar-al-kalimah.firebaseapp.com",
@@ -362,9 +367,9 @@ function formatHeure(ts) {
 }
 
 function badgeScore(pct) {
-  if (pct >= 80) return `<span class="badge badge-green">${pct}%</span>`;
-  if (pct >= 60) return `<span class="badge badge-orange">${pct}%</span>`;
-  return `<span class="badge badge-red">${pct}%</span>`;
+  if (pct >= 80) return `<span class="badge badge-green">${esc(pct)}%</span>`;
+  if (pct >= 60) return `<span class="badge badge-orange">${esc(pct)}%</span>`;
+  return `<span class="badge badge-red">${esc(pct)}%</span>`;
 }
 
 // Statut de notifications tel qu'écrit par l'élève (index.html/notifications.html) —
@@ -542,24 +547,24 @@ function afficherResultats(resultats, eleves) {
       const er = resultats.filter(r => r.eleveId === e.id);
       const me = er.length ? Math.round(er.reduce((a,r)=>a+(r.pourcentage||0),0)/er.length) : null;
       return `<tr>
-        <td><strong>${e.nom||'—'}</strong></td>
-        <td>${e.email||'—'}</td>
+        <td><strong>${esc(e.nom||'—')}</strong></td>
+        <td>${esc(e.email||'—')}</td>
         <td>${formatDate(e.dateInscription)}</td>
         <td>${formatDate(e.dernierAcces)}</td>
         <td>${er.length}</td>
-        <td id="lecons-eleve-${e.id}">—</td>
+        <td id="lecons-eleve-${esc(e.id)}">—</td>
         <td>${me!==null?badgeScore(me):'—'}</td>
-        <td><button class="btn-eval" onclick="toggleEval('${e.id}')">Voir</button></td>
-        <td><button class="btn-eval" onclick="toggleModules('${e.id}')">Voir</button></td>
+        <td><button class="btn-eval" onclick="toggleEval(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
+        <td><button class="btn-eval" onclick="toggleModules(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
         <td>${badgeNotif(e.notifications)}</td>
-        <td id="statut-eleve-${e.id}">—</td>
-        <td><button class="btn-delete" onclick="deleteEleve('${e.id}')" title="Supprimer cet élève">✕</button></td>
+        <td id="statut-eleve-${esc(e.id)}">—</td>
+        <td><button class="btn-delete" onclick="deleteEleve(decodeURIComponent('${jsId(e.id)}'))" title="Supprimer cet élève">✕</button></td>
       </tr>
-      <tr class="eval-detail-row" id="eval-row-${e.id}" style="display:none">
-        <td colspan="12"><div class="eval-detail" id="eval-detail-${e.id}"></div></td>
+      <tr class="eval-detail-row" id="eval-row-${esc(e.id)}" style="display:none">
+        <td colspan="12"><div class="eval-detail" id="eval-detail-${esc(e.id)}"></div></td>
       </tr>
-      <tr class="eval-detail-row" id="modules-row-${e.id}" style="display:none">
-        <td colspan="12"><div class="eval-detail" id="modules-detail-${e.id}"></div></td>
+      <tr class="eval-detail-row" id="modules-row-${esc(e.id)}" style="display:none">
+        <td colspan="12"><div class="eval-detail" id="modules-detail-${esc(e.id)}"></div></td>
       </tr>`;
     }).join('');
   }
@@ -572,16 +577,16 @@ function afficherResultats(resultats, eleves) {
   } else {
     grid.innerHTML = resultats.slice(0,20).map(r => `
       <div class="result-card">
-        <div class="result-score">${r.score}/${r.total}</div>
+        <div class="result-score">${esc(r.score)}/${esc(r.total)}</div>
         <div class="result-info">
-          <div class="result-name">👤 ${r.eleveNom||r.eleveEmail||'—'}</div>
-          <div class="result-detail">📚 ${r.module||'—'} — ${r.quiz||'—'} ${r.dureeSecondes?`⏱️ ${Math.round(r.dureeSecondes/60)} min`:''}</div>
+          <div class="result-name">👤 ${esc(r.eleveNom||r.eleveEmail||'—')}</div>
+          <div class="result-detail">📚 ${esc(r.module||'—')} — ${esc(r.quiz||'—')} ${r.dureeSecondes?`⏱️ ${Math.round(r.dureeSecondes/60)} min`:''}</div>
         </div>
         <div>
           ${badgeScore(r.pourcentage||0)}
           <div class="result-date">${formatHeure(r.date)}</div>
         </div>
-        <button class="btn-delete" onclick="deleteResultat('${r.id}')" title="Supprimer ce résultat">✕</button>
+        <button class="btn-delete" onclick="deleteResultat(decodeURIComponent('${jsId(r.id)}'))" title="Supprimer ce résultat">✕</button>
       </div>`).join('');
   }
 }
@@ -606,10 +611,10 @@ function afficherLecons(lecons, eleves) {
     <div class="result-card lecon-card">
       <div class="lecon-icon">📖</div>
       <div class="result-info">
-        <div class="result-name">👤 ${l.eleveNom||l.eleveEmail||'—'}</div>
+        <div class="result-name">👤 ${esc(l.eleveNom||l.eleveEmail||'—')}</div>
         <div class="result-detail">
-          ${l.module||'—'} — ${l.lecon||'—'}
-          ${l.cartesTotal ? `· ${l.cartesTotal} cartes` : ''}
+          ${esc(l.module||'—')} — ${esc(l.lecon||'—')}
+          ${l.cartesTotal ? `· ${esc(l.cartesTotal)} cartes` : ''}
           ${l.dureeSecondes ? `⏱️ ${Math.round(l.dureeSecondes/60)} min` : ''}
         </div>
       </div>
@@ -617,7 +622,7 @@ function afficherLecons(lecons, eleves) {
         <span class="badge badge-blue">✅ terminée</span>
         <div class="result-date">${formatHeure(l.date)}</div>
       </div>
-      <button class="btn-delete" onclick="deleteLecon('${l.id}')" title="Supprimer cette leçon">✕</button>
+      <button class="btn-delete" onclick="deleteLecon(decodeURIComponent('${jsId(l.id)}'))" title="Supprimer cette leçon">✕</button>
     </div>`).join('');
 }
 
@@ -682,7 +687,7 @@ function renderModulesDetail(uid, status) {
         <div class="module-lock-num">Module ${n}</div>
         <span class="badge ${badgeClass}">${badge}</span>
         ${manque.length ? `<div class="module-lock-manque">Il manque : ${manque.join(', ')}</div>` : ''}
-        ${n === 1 ? '' : `<button class="btn-eval" onclick="toggleModuleManuel('${uid}', ${n}, ${manuel})">${manuel ? 'Reverrouiller' : 'Débloquer manuellement'}</button>`}
+        ${n === 1 ? '' : `<button class="btn-eval" onclick="toggleModuleManuel(decodeURIComponent('${jsId(uid)}'), ${n}, ${manuel})">${manuel ? 'Reverrouiller' : 'Débloquer manuellement'}</button>`}
       </div>`);
   }
   return `<div class="module-lock-grid">${cartes.join('')}</div>
@@ -800,14 +805,14 @@ function renderEvalDetail(e, testsFinaux) {
     posHtml = `
       <div class="eval-row"><span class="eval-label">Statut</span><span class="eval-value">✅ Effectué</span></div>
       <div class="eval-row"><span class="eval-label">Date</span><span class="eval-value">${formatDate(p.dateTest)}</span></div>
-      <div class="eval-row"><span class="eval-label">Score total</span><span class="eval-value">${p.scoreTotal ?? '—'}/30 (${p.pourcentage ?? '—'}%)</span></div>
+      <div class="eval-row"><span class="eval-label">Score total</span><span class="eval-value">${esc(p.scoreTotal ?? '—')}/30 (${esc(p.pourcentage ?? '—')}%)</span></div>
       <div class="eval-row">
-        <span class="eval-label">Lettres</span><span class="eval-value">${p.lettres ?? '—'}/12</span>
-        <span class="eval-label">Harakāt</span><span class="eval-value">${p.harakat ?? '—'}/8</span>
-        <span class="eval-label">Mots</span><span class="eval-value">${p.mots ?? '—'}/6</span>
-        <span class="eval-label">Phrases</span><span class="eval-value">${p.phrases ?? '—'}/4</span>
+        <span class="eval-label">Lettres</span><span class="eval-value">${esc(p.lettres ?? '—')}/12</span>
+        <span class="eval-label">Harakāt</span><span class="eval-value">${esc(p.harakat ?? '—')}/8</span>
+        <span class="eval-label">Mots</span><span class="eval-value">${esc(p.mots ?? '—')}/6</span>
+        <span class="eval-label">Phrases</span><span class="eval-value">${esc(p.phrases ?? '—')}/4</span>
       </div>
-      <div class="eval-row"><span class="eval-label">Module de départ recommandé</span><span class="eval-value">${p.niveauDepart ?? '—'}</span></div>`;
+      <div class="eval-row"><span class="eval-label">Module de départ recommandé</span><span class="eval-value">${esc(p.niveauDepart ?? '—')}</span></div>`;
   } else {
     posHtml = '<div class="eval-empty">Non effectué</div>';
   }
@@ -819,24 +824,24 @@ function renderEvalDetail(e, testsFinaux) {
     finalHtml = `
       <div class="eval-row"><span class="eval-label">Statut</span><span class="eval-value">✅ Effectué</span></div>
       <div class="eval-row"><span class="eval-label">Dernière tentative</span><span class="eval-value">${formatDate(last.date)}</span></div>
-      <div class="eval-row"><span class="eval-label">Score</span><span class="eval-value">${last.scoreTotal ?? '—'}/50 (${last.pourcentage ?? '—'}%)</span></div>
+      <div class="eval-row"><span class="eval-label">Score</span><span class="eval-value">${esc(last.scoreTotal ?? '—')}/50 (${esc(last.pourcentage ?? '—')}%)</span></div>
       <div class="eval-row">
-        <span class="eval-label">Lettres/Lecture</span><span class="eval-value">${last.lettres ?? '—'}/8</span>
-        <span class="eval-label">Harakāt+Madd</span><span class="eval-value">${last.harakatMadd ?? '—'}/7</span>
-        <span class="eval-label">Règles de lecture</span><span class="eval-value">${last.reglesLecture ?? '—'}/10</span>
+        <span class="eval-label">Lettres/Lecture</span><span class="eval-value">${esc(last.lettres ?? '—')}/8</span>
+        <span class="eval-label">Harakāt+Madd</span><span class="eval-value">${esc(last.harakatMadd ?? '—')}/7</span>
+        <span class="eval-label">Règles de lecture</span><span class="eval-value">${esc(last.reglesLecture ?? '—')}/10</span>
       </div>
       <div class="eval-row">
-        <span class="eval-label">Mots</span><span class="eval-value">${last.mots ?? '—'}/5</span>
-        <span class="eval-label">Nom/Verbe</span><span class="eval-value">${last.nomVerbe ?? '—'}/5</span>
-        <span class="eval-label">Phrase nom./verb.</span><span class="eval-value">${last.phraseType ?? '—'}/5</span>
+        <span class="eval-label">Mots</span><span class="eval-value">${esc(last.mots ?? '—')}/5</span>
+        <span class="eval-label">Nom/Verbe</span><span class="eval-value">${esc(last.nomVerbe ?? '—')}/5</span>
+        <span class="eval-label">Phrase nom./verb.</span><span class="eval-value">${esc(last.phraseType ?? '—')}/5</span>
       </div>
       <div class="eval-row">
-        <span class="eval-label">Compréhension</span><span class="eval-value">${last.comprehension ?? '—'}/5</span>
-        <span class="eval-label">Coran</span><span class="eval-value">${last.coran ?? '—'}/5</span>
+        <span class="eval-label">Compréhension</span><span class="eval-value">${esc(last.comprehension ?? '—')}/5</span>
+        <span class="eval-label">Coran</span><span class="eval-value">${esc(last.coran ?? '—')}/5</span>
       </div>
       <div class="eval-row">
         <span class="eval-label">Tentatives</span><span class="eval-value">${testsFinaux.length}</span>
-        <span class="eval-label">Meilleur score</span><span class="eval-value">${meilleur.scoreTotal ?? '—'}/50 (${meilleur.pourcentage ?? '—'}%)</span>
+        <span class="eval-label">Meilleur score</span><span class="eval-value">${esc(meilleur.scoreTotal ?? '—')}/50 (${esc(meilleur.pourcentage ?? '—')}%)</span>
         <span class="eval-label">Certificat</span><span class="eval-value">${last.certificatDebloque ? '🏅 débloqué' : '—'}</span>
       </div>`;
   } else {

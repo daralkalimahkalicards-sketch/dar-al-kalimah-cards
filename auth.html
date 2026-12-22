@@ -176,7 +176,7 @@
       <div class="form-group">
         <label>Mot de passe</label>
         <div class="pwd-wrap">
-          <input type="password" id="reg-password" placeholder="Minimum 6 caractères" onkeydown="if(event.key==='Enter')register()">
+          <input type="password" id="reg-password" placeholder="Minimum 10 caractères" onkeydown="if(event.key==='Enter')register()">
           <button type="button" class="pwd-toggle" onclick="togglePwd(this)" aria-label="Afficher le mot de passe">
             <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-6.06M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -459,7 +459,7 @@ window.register = async () => {
   const password = document.getElementById('reg-password').value;
   const msg = document.getElementById('reg-msg');
   if (!name) { msg.className='msg error'; msg.textContent='❌ Entre ton prénom.'; return; }
-  if (password.length < 6) { msg.className='msg error'; msg.textContent='❌ Mot de passe trop court (6 caractères minimum).'; return; }
+  if (password.length < 10) { msg.className='msg error'; msg.textContent='❌ Mot de passe trop court (10 caractères minimum).'; return; }
 
   try {
     // 1. Créer le compte Firebase Auth
