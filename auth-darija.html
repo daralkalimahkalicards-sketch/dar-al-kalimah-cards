@@ -103,7 +103,16 @@
   .pwd-toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--gold); padding: 0; }
   .pwd-toggle:hover { opacity: 0.75; }
   .pwd-toggle svg { pointer-events: none; }
+  .dak-entree .auth-card { visibility: hidden; }
 </style>
+<script>
+  // #entrer = clic sur l'espace dans espaces.html : deja connectee -> on entre directement, sans l'ecran
+  // « Bonjour ». La carte reste cachee le temps de le savoir (5 s maximum, jamais d'ecran vide).
+  if (window.location.hash === '#entrer') {
+    document.documentElement.classList.add('dak-entree');
+    setTimeout(function () { document.documentElement.classList.remove('dak-entree'); }, 5000);
+  }
+</script>
 </head>
 <body>
 <a href="espaces.html" class="espaces-home" aria-label="Choisir un espace / Elegir un espacio" title="Espaces"><i class="fa-solid fa-house"></i></a>
@@ -246,10 +255,19 @@ function show(id) {
 }
 
 let enCours = false; // une connexion / inscription est en train de se faire : elle gere elle-meme l'affichage
+let entreeDirecte = window.location.hash === '#entrer'; // valable pour le tout premier etat seulement
 onAuthStateChanged(auth, async (user) => {
+  const direct = entreeDirecte;
+  entreeDirecte = false;
   if (enCours) return;
+  const acces = user ? await aAccesDarija(user) : false;
+  if (direct) {
+    if (acces) { window.location.replace('darija-accueil.html'); return; }
+    history.replaceState(null, '', window.location.pathname);
+    document.documentElement.classList.remove('dak-entree');
+  }
   if (!user) { show('auth-forms'); return; }
-  if (await aAccesDarija(user)) {
+  if (acces) {
     document.getElementById('user-display-name').textContent = 'Salam ' + (user.displayName || '');
     document.getElementById('user-display-email').textContent = user.email;
     show('user-info');

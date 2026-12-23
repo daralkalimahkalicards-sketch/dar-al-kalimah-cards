@@ -90,6 +90,14 @@
             border-bottom: 1px dotted rgba(93,24,40,0.25); padding-bottom: 2px;
         }
         .page-footer a:hover { color: var(--burgundy); }
+        .page-sortie { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin-bottom: 14px; }
+        .page-sortie a, .page-sortie button {
+            font-family: 'Montserrat', sans-serif; font-size: 0.78rem; color: var(--text-muted); text-decoration: none;
+            background: none; border: none; padding: 10px 4px; cursor: pointer;
+        }
+        .page-sortie i { color: var(--gold); margin-right: 7px; }
+        .page-sortie a:hover, .page-sortie button:hover { color: var(--burgundy); }
+        .page-sortie a:focus-visible, .page-sortie button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
         .lang-es-inline { font-style: italic; }
 
         /* =========================================
@@ -224,6 +232,10 @@
 
     </div>
 
+    <nav class="page-sortie" aria-label="Espace et compte / Espacio y cuenta">
+        <a href="espaces.html"><i class="fa-solid fa-table-cells-large"></i><span data-fr="Changer d'espace" data-es="Cambiar de espacio">Changer d'espace</span></a>
+        <button type="button" id="lien-sortie"><i class="fa-solid fa-right-from-bracket"></i><span data-fr="Se déconnecter" data-es="Cerrar sesión">Se déconnecter</span></button>
+    </nav>
     <div class="page-footer">
         <a href="/confidentialite.html" id="privacy-link">Politique de confidentialité</a>
     </div>
@@ -268,6 +280,7 @@
   // Acces Darija : liste independante de l'espace Arabe. La page reste cachee tant que l'acces
   // n'est pas confirme. La carte "Suivi pedagogique" n'apparait que pour un compte prof.
   onAuthStateChanged(auth, async (user) => {
+    if (window.DAK_SORTIE) return; // deconnexion en cours : accueil-sortie.js s'occupe de la suite
     if (!user) { window.location.replace('auth-darija.html'); return; }
     let statut;
     try { statut = await getStatutDarija(user); } catch (e) { console.error('accueil darija :', e); statut = { acces: false }; }
@@ -285,6 +298,7 @@
   // Filet de securite : la page ne doit jamais rester invisible indefiniment.
   setTimeout(() => { document.body.style.visibility = 'visible'; }, 4000);
 </script>
+<script type="module" src="accueil-sortie.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((err) => console.error('SW registration failed:', err));

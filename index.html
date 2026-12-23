@@ -2,6 +2,18 @@
 <html lang="fr" dir="rtl">
 <head>
     <meta charset="UTF-8">
+  <script>
+    // Arrivee sur le site (adresse « / », icone, lien direct) -> toujours les 3 boutons d'espaces.html,
+    // meme connectee. Un clic depuis une page du site (maison doree, liens internes) reste sur cet accueil.
+    (function () {
+      var interne = false;
+      try { interne = new URL(document.referrer).origin === window.location.origin; } catch (_) {}
+      if (window.location.pathname === '/' || !interne) {
+        window.DAK_ARRIVEE = true;
+        window.location.replace('/espaces.html');
+      }
+    })();
+  </script>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#5D1828">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -75,6 +87,14 @@
             border-bottom: 1px dotted rgba(93,24,40,0.25); padding-bottom: 2px;
         }
         .page-footer a:hover { color: var(--burgundy); }
+        .page-sortie { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin-bottom: 14px; }
+        .page-sortie a, .page-sortie button {
+            font-family: 'Montserrat', sans-serif; font-size: 0.78rem; color: var(--text-muted); text-decoration: none;
+            background: none; border: none; padding: 10px 4px; cursor: pointer;
+        }
+        .page-sortie i { color: var(--gold); margin-right: 7px; }
+        .page-sortie a:hover, .page-sortie button:hover { color: var(--burgundy); }
+        .page-sortie a:focus-visible, .page-sortie button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
         .lang-es-inline { font-style: italic; }
 
         /* =========================================
@@ -254,6 +274,10 @@
 
     </div>
 
+    <nav class="page-sortie" dir="ltr" aria-label="Espace et compte / Espacio y cuenta">
+        <a href="espaces.html"><i class="fa-solid fa-table-cells-large"></i>Changer d'espace <span class="lang-es-inline">· Cambiar de espacio</span></a>
+        <button type="button" id="lien-sortie"><i class="fa-solid fa-right-from-bracket"></i>Se déconnecter <span class="lang-es-inline">· Cerrar sesión</span></button>
+    </nav>
     <div class="page-footer">
         <a href="/confidentialite.html">Politique de confidentialité <span class="lang-es-inline">· Política de privacidad</span></a>
     </div>
@@ -275,6 +299,7 @@
   const _db = getFirestore(_app);
   const PROF_EMAIL = "sunfertity2080@gmail.com";
   onAuthStateChanged(_auth, async (user) => {
+    if (window.DAK_ARRIVEE || window.DAK_SORTIE) return; // une autre redirection est deja en cours
     if (!user) { window.location.href = 'espaces.html'; return; }
     // Eleve inscrite uniquement a Darija : son compte n'ouvre pas l'espace Arabe.
     try {
@@ -313,6 +338,7 @@
   // la page ne doit jamais rester invisible indefiniment.
   setTimeout(() => { document.body.style.visibility = 'visible'; }, 3000);
 </script>
+<script type="module" src="accueil-sortie.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((err) => console.error('SW registration failed:', err));

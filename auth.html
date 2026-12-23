@@ -94,7 +94,16 @@
   .pwd-toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--gold); padding: 0; }
   .pwd-toggle:hover { opacity: 0.75; }
   .pwd-toggle svg { pointer-events: none; }
+  .dak-entree .auth-card { visibility: hidden; }
 </style>
+<script>
+  // #entrer = clic sur l'espace dans espaces.html : deja connectee -> on entre directement, sans l'ecran
+  // « Bonjour ». La carte reste cachee le temps de le savoir (5 s maximum, jamais d'ecran vide).
+  if (window.location.hash === '#entrer') {
+    document.documentElement.classList.add('dak-entree');
+    setTimeout(function () { document.documentElement.classList.remove('dak-entree'); }, 5000);
+  }
+</script>
 </head>
 <body>
 <a href="espaces.html" class="espaces-home" aria-label="Choisir un espace / Elegir un espacio" title="Espaces"><i class="fa-solid fa-house"></i></a>
@@ -250,13 +259,16 @@ await setPersistence(auth, browserLocalPersistence);
 //    "later" et le délai de 7 jours est dépassé (eleves/{uid}.notifications) ;
 // 3) sinon l'accueil.
 // En cas d'erreur de lecture Firestore, on ne bloque jamais l'élève : index.html.
-async function redirectAfterAuth(uid) {
+// remplacer = true (entree directe) : cette page ne reste pas dans l'historique, donc le
+// bouton « retour » ramene aux 3 boutons au lieu de renvoyer en boucle vers l'accueil.
+async function redirectAfterAuth(uid, remplacer = false) {
+  const aller = (page) => { if (remplacer) window.location.replace(page); else window.location.href = page; };
   // Eleve inscrite uniquement a Darija : son compte n'ouvre pas l'espace Arabe.
   try {
     const mail = ((auth.currentUser && auth.currentUser.email) || '').toLowerCase();
     const acces = await getDocs(query(collection(db, 'emails_autorises'), where('email', '==', mail)));
     if (!acces.empty && acces.docs.every((d) => d.data().espace === 'darija')) {
-      window.location.href = 'darija.html';
+      aller('darija.html');
       return;
     }
   } catch (e) {
@@ -266,25 +278,32 @@ async function redirectAfterAuth(uid) {
     const snap = await getDoc(doc(db, 'eleves', uid));
     const data = snap.exists() ? snap.data() : {};
     if (data.testPositionnementFait !== true) {
-      window.location.href = 'test-positionnement.html';
+      aller('test-positionnement.html');
       return;
     }
     const notif = data.notifications;
     const laterDue = notif && notif.statut === 'later' && notif.dateRepropositionApres &&
       notif.dateRepropositionApres.toDate().getTime() <= Date.now();
     if (!notif || !notif.statut || notif.statut === 'not_asked' || laterDue) {
-      window.location.href = 'notifications.html?flow=required';
+      aller('notifications.html?flow=required');
       return;
     }
-    window.location.href = 'index.html';
+    aller('index.html');
   } catch (e) {
     console.error('Erreur lecture profil élève:', e);
-    window.location.href = 'index.html';
+    aller('index.html');
   }
 }
 
 // Vérifier si déjà connecté
+let entreeDirecte = window.location.hash === '#entrer'; // valable pour le tout premier etat seulement
 onAuthStateChanged(auth, (user) => {
+  if (entreeDirecte) {
+    entreeDirecte = false;
+    if (user) { redirectAfterAuth(user.uid, true); return; }
+    history.replaceState(null, '', window.location.pathname);
+    document.documentElement.classList.remove('dak-entree');
+  }
   if (user) {
     document.getElementById('auth-forms').style.display = 'none';
     document.getElementById('user-info').style.display = 'block';
