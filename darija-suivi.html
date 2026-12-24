@@ -34,6 +34,10 @@
 
   <div class="card">
     <h2>Mes élèves</h2>
+    <div role="tablist" aria-label="Élèves" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+      <button class="btn on" type="button" role="tab" aria-selected="true" id="onglet-actives">Élèves</button>
+      <button class="btn" type="button" role="tab" aria-selected="false" id="onglet-anciennes">Anciennes élèves</button>
+    </div>
     <p class="sub">Un module est terminé quand la leçon est faite et les 3 quiz réussis à 50 %. Le module suivant s'ouvre alors tout seul.</p>
     <div class="scroll"><table id="table-eleves"></table></div>
     <p class="msg" id="vide" style="display:none">Aucune élève dans la liste Darija pour l'instant.</p>
@@ -56,7 +60,9 @@
   const quand = (ts) => { const v = ms(ts); if (!v) return '—'; return new Date(v).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
   const duree = (s) => { if (!s) return '—'; if (s < 60) return '< 1 min'; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; };
   const estDarija = (x) => String(x.module || '').indexOf('Darija ') === 0;
-  let ELEVES = [], ouvert = null;
+  let ELEVES = [], ouvert = null, voirAnciennes = false;
+  // Archivée (champ archive de sa fiche, commun avec le tableau de bord Arabe) = rangée, jamais effacée.
+  const archivee = (e) => !!e.compte && e.compte.archive === true;
 
   async function charger() {
     const [acces, eleves, lecons, resultats] = await Promise.all([
@@ -84,19 +90,26 @@
     const tiles = document.getElementById('tiles'); tiles.innerHTML = '';
     const tuile = (v, lab) => { const d = el('div', 'tile'); d.appendChild(el('b', null, String(v))); d.appendChild(el('span', null, lab)); tiles.appendChild(d); };
     const semaine = Date.now() - 7 * 86400000;
-    tuile(ELEVES.length, 'Élèves Darija');
-    tuile(ELEVES.filter((e) => e.compte).length, 'Comptes créés');
-    tuile(ELEVES.filter((e) => e.compte && ms(e.compte.dernierAccesDarija) > semaine).length, 'Actives cette semaine');
-    tuile(ELEVES.reduce((t, e) => t + e.st.nbTermines, 0), 'Modules terminés');
+    const actives = ELEVES.filter((e) => !archivee(e)), liste = voirAnciennes ? ELEVES.filter(archivee) : actives;
+    tuile(actives.length, 'Élèves Darija');
+    tuile(actives.filter((e) => e.compte).length, 'Comptes créés');
+    tuile(actives.filter((e) => e.compte && ms(e.compte.dernierAccesDarija) > semaine).length, 'Actives cette semaine');
+    tuile(actives.reduce((t, e) => t + e.st.nbTermines, 0), 'Modules terminés');
+    [['actives', 'Élèves', actives.length, false], ['anciennes', 'Anciennes élèves', ELEVES.length - actives.length, true]].forEach(([id, nom, n, anc]) => {
+      const o = document.getElementById('onglet-' + id);
+      o.textContent = nom + ' (' + n + ')'; o.classList.toggle('on', voirAnciennes === anc); o.setAttribute('aria-selected', String(voirAnciennes === anc));
+      o.onclick = () => { voirAnciennes = anc; ouvert = null; dessiner(L, R); };
+    });
 
     const tb = document.getElementById('table-eleves'); tb.innerHTML = '';
-    document.getElementById('vide').style.display = ELEVES.length ? 'none' : '';
-    if (ELEVES.length) {
+    document.getElementById('vide').style.display = liste.length ? 'none' : '';
+    document.getElementById('vide').textContent = voirAnciennes ? 'Aucune ancienne élève.' : 'Aucune élève dans la liste Darija pour l\'instant.';
+    if (liste.length) {
       const hr = el('tr');
       [['Élève', ''], ['Dernière visite', ''], ['En cours', 'c'], ['Terminés', 'c'], ['Missions', 'c'], ['Examens', 'c'], ['Temps', 'c'], ['Partie 2', 'c'], ['Partie 3', 'c'], ['', 'c']].forEach((h) => hr.appendChild(el('th', h[1], h[0])));
       tb.appendChild(hr);
     }
-    ELEVES.forEach((e) => {
+    liste.forEach((e) => {
       const tr = el('tr');
       const qui = el('td'); qui.appendChild(el('b', null, (e.compte && e.compte.nom) || '—')); qui.appendChild(el('div', 'small muted', e.acces.email)); tr.appendChild(qui);
       const vis = el('td', 'small');
@@ -160,6 +173,25 @@
       });
       sc.appendChild(t); box.appendChild(sc);
     });
+    if (e.compte) {
+      const arc = archivee(e), nom = e.compte.nom || e.acces.email;
+      const ba = el('button', 'btn on', arc ? 'Remettre dans les élèves' : 'Archiver'); ba.type = 'button'; ba.style.cssText = 'margin:12px 8px 0 0';
+      ba.addEventListener('click', () => {
+        const zone = el('div'); zone.style.cssText = 'margin-top:12px;max-width:min(560px, calc(100vw - 90px))'; zone.setAttribute('role', 'alertdialog');
+        zone.appendChild(el('p', 'small', arc ? 'Remettre ' + nom + ' dans la liste des élèves ?'
+          : 'Archiver ' + nom + ' ? Rien n’est effacé : tu la retrouves dans « Anciennes élèves », ici et dans le tableau de bord Arabe. Attention : archiver ne coupe pas son accès. Elle peut encore se connecter.'));
+        const oui = el('button', 'btn on', arc ? 'Oui, remettre' : 'Oui, archiver'), non = el('button', 'btn', 'Annuler');
+        oui.type = non.type = 'button'; [oui, non].forEach((x) => { x.style.margin = '10px 8px 0 0'; zone.appendChild(x); });
+        non.addEventListener('click', () => { zone.remove(); ba.style.display = ''; });
+        oui.addEventListener('click', async () => {
+          oui.disabled = true;
+          try { await updateDoc(doc(db, 'eleves', e.compte.uid), arc ? { archive: false } : { archive: true, archiveLe: serverTimestamp() }); ouvert = null; await charger(); }
+          catch (err) { oui.disabled = false; alerte('Impossible : ' + err.message); }
+        });
+        ba.style.display = 'none'; ba.after(zone);
+      });
+      box.appendChild(ba);
+    }
     const sup = el('button', 'btn', 'Retirer de la liste Darija'); sup.type = 'button'; sup.style.marginTop = '12px';
     sup.addEventListener('click', async () => {
       if (!window.confirm('Retirer ' + e.acces.email + ' de la liste Darija ? Elle n’aura plus accès. Ses résultats sont conservés.')) return;

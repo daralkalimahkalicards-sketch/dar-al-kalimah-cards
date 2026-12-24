@@ -85,12 +85,20 @@ tr:hover td { background: rgba(200,164,98,0.05); }
 .quick-link { background: var(--white); border: 1px solid rgba(200,164,98,0.4); color: var(--burgundy); padding: 10px 20px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 10px rgba(93,24,40,0.06); transition: all 0.2s ease; }
 .quick-link:hover { border-color: var(--gold); background: rgba(200,164,98,0.08); }
 @media (max-width: 768px) { .quick-access { padding: 20px 16px 0; } }
-.btn-delete { background: rgba(93,24,40,0.06); border: 1px solid rgba(93,24,40,0.2); color: var(--burgundy); width: 28px; height: 28px; border-radius: 50%; font-size: 0.8rem; line-height: 1; cursor: pointer; font-family: 'Montserrat', sans-serif; flex-shrink: 0; }
-.btn-delete:hover { background: var(--burgundy); border-color: var(--burgundy); color: var(--white); }
+.onglets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.onglet { background: var(--white); border: 1px solid var(--gold); color: var(--burgundy); padding: 10px 20px; border-radius: 50px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: 'Montserrat', sans-serif; }
+.onglet.on { background: var(--burgundy); border-color: var(--burgundy); color: var(--gold); }
+.eleves-msg { font-size: 0.85rem; margin-bottom: 12px; }
+.histo-table { box-shadow: none; border-radius: 10px; }
+.histo-table td, .histo-table th { padding: 8px 10px; font-size: 0.78rem; }
+.histo-scroll { max-height: 320px; overflow: auto; }
+.histo-scroll th { position: sticky; top: 0; }
+/* le haut de page general des sous-lignes (.eval-detail-row td) ne doit pas toucher ce petit tableau */
+.eval-detail-row .histo-table td { position: static; padding: 8px 10px; background: var(--white); }
 
 .confirm-overlay { position: fixed; inset: 0; background: rgba(58,15,26,0.55); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
 .confirm-box { background: var(--white); border-radius: 16px; padding: 30px 28px; width: 340px; max-width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.25); border: 1px solid rgba(200,164,98,0.3); }
-.confirm-box p { font-size: 0.92rem; color: var(--burgundy); line-height: 1.5; margin-bottom: 22px; }
+.confirm-box p { white-space: pre-line; font-size: 0.92rem; color: var(--burgundy); line-height: 1.5; margin-bottom: 22px; }
 .confirm-actions { display: flex; gap: 12px; justify-content: center; }
 .confirm-actions .btn-logout { color: rgba(93,24,40,0.6); border-color: rgba(93,24,40,0.25); background: transparent; }
 .btn-confirm-delete { background: var(--burgundy); color: var(--white); border: 1px solid var(--burgundy); padding: 8px 22px; border-radius: 50px; cursor: pointer; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; font-weight: 600; }
@@ -208,7 +216,18 @@ tr:hover td { background: rgba(200,164,98,0.05); }
   <!-- ÉLÈVES -->
   <div class="section">
     <div class="section-title">👥 Élèves</div>
-    <div class="table-wrap">
+    <div class="onglets" role="tablist" aria-label="Élèves">
+      <button type="button" class="onglet on" role="tab" aria-selected="true" id="onglet-actives" onclick="voirEleves('actives')">Élèves</button>
+      <button type="button" class="onglet" role="tab" aria-selected="false" id="onglet-anciennes" onclick="voirEleves('anciennes')">Anciennes élèves</button>
+    </div>
+    <p class="eleves-msg" id="eleves-msg" role="status" style="display:none"></p>
+    <div class="table-wrap" id="bloc-anciennes" style="display:none">
+      <table>
+        <thead><tr><th>Prénom</th><th></th><th>Historique</th><th>Email</th><th>Archivée le</th><th>Inscription</th><th>Dernier accès</th></tr></thead>
+        <tbody id="anciennes-tbody"></tbody>
+      </table>
+    </div>
+    <div class="table-wrap" id="bloc-actives">
       <table>
         <thead><tr><th>Prénom</th><th>Email</th><th>Inscription</th><th>Dernier accès</th><th>Quiz faits</th><th>Leçons</th><th>Moy. score</th><th>Évaluations</th><th>Modules</th><th>Notifications</th><th>Statut</th><th></th></tr></thead>
         <tbody id="eleves-tbody"><tr><td colspan="12" class="loading">Chargement...</td></tr></tbody>
@@ -230,15 +249,15 @@ tr:hover td { background: rgba(200,164,98,0.05); }
 
 </div>
 
-<!-- Confirmation de suppression maison — window.confirm() ne s'affiche pas dans la PWA
+<!-- Confirmation maison — window.confirm() ne s'affiche pas dans la PWA
      installée en mode standalone (limitation connue d'Android/Chrome), donc on ne peut
-     pas s'appuyer dessus pour les actions de suppression. -->
+     pas s'appuyer dessus. -->
 <div class="confirm-overlay" id="confirm-overlay" style="display:none">
   <div class="confirm-box">
     <p id="confirm-message"></p>
     <div class="confirm-actions">
       <button class="btn-logout" id="confirm-cancel">Annuler</button>
-      <button class="btn-confirm-delete" id="confirm-ok">Supprimer</button>
+      <button class="btn-confirm-delete" id="confirm-ok">Confirmer</button>
     </div>
   </div>
 </div>
@@ -246,7 +265,7 @@ tr:hover td { background: rgba(200,164,98,0.05); }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, getDocs, doc, deleteDoc, where, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, getDocs, doc, where, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getModuleLockStatus, elementsManquants, SEUIL_REUSSITE } from "./module-lock.js";
 
 const EMAILS_PROF = ["sunfertity2080@gmail.com"];
@@ -481,16 +500,20 @@ function mettreAJourStatuts(eleves) {
 
 async function chargerDonnees() {
   // Nettoyage des listeners temps réel existants (chargerDonnees est rappelée après
-  // suppression d'un élève) pour ne pas les empiler.
+  // archivage d'un élève) pour ne pas les empiler.
   if (unsubResults) { unsubResults(); unsubResults = null; }
   if (unsubLecons)  { unsubLecons();  unsubLecons  = null; }
 
   // Élèves — snapshot unique
   const elevesSnap = await getDocs(collection(db, 'eleves'));
-  const eleves = [];
-  elevesSnap.forEach(d => eleves.push({ id: d.id, ...d.data() }));
+  const tous = [];
+  elevesSnap.forEach(d => tous.push({ id: d.id, ...d.data() }));
   window._elevesById = {};
-  eleves.forEach(e => window._elevesById[e.id] = e);
+  tous.forEach(e => window._elevesById[e.id] = e);
+  // Archivée = rangée dans « Anciennes élèves », rien n'est effacé.
+  const eleves = tous.filter(e => e.archive !== true);
+  afficherAnciennes(tous.filter(e => e.archive === true));
+  document.getElementById('onglet-actives').textContent = `Élèves (${eleves.length})`;
 
   // Tests finaux — tous les élèves (lecture prof), regroupés par eleveId
   const testsFinauxSnap = await getDocs(collection(db, 'testsFinaux'));
@@ -558,7 +581,7 @@ function afficherResultats(resultats, eleves) {
         <td><button class="btn-eval" onclick="toggleModules(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
         <td>${badgeNotif(e.notifications)}</td>
         <td id="statut-eleve-${esc(e.id)}">—</td>
-        <td><button class="btn-delete" onclick="deleteEleve(decodeURIComponent('${jsId(e.id)}'))" title="Supprimer cet élève">✕</button></td>
+        <td><button class="btn-eval" onclick="archiverEleve(decodeURIComponent('${jsId(e.id)}'))" title="Ranger dans les anciennes élèves, sans rien effacer">Archiver</button></td>
       </tr>
       <tr class="eval-detail-row" id="eval-row-${esc(e.id)}" style="display:none">
         <td colspan="12"><div class="eval-detail" id="eval-detail-${esc(e.id)}"></div></td>
@@ -586,7 +609,6 @@ function afficherResultats(resultats, eleves) {
           ${badgeScore(r.pourcentage||0)}
           <div class="result-date">${formatHeure(r.date)}</div>
         </div>
-        <button class="btn-delete" onclick="deleteResultat(decodeURIComponent('${jsId(r.id)}'))" title="Supprimer ce résultat">✕</button>
       </div>`).join('');
   }
 }
@@ -622,7 +644,6 @@ function afficherLecons(lecons, eleves) {
         <span class="badge badge-blue">✅ terminée</span>
         <div class="result-date">${formatHeure(l.date)}</div>
       </div>
-      <button class="btn-delete" onclick="deleteLecon(decodeURIComponent('${jsId(l.id)}'))" title="Supprimer cette leçon">✕</button>
     </div>`).join('');
 }
 
@@ -708,12 +729,13 @@ window.toggleModuleManuel = async (uid, num, estActuellementManuel) => {
 
 // Confirmation maison (remplace window.confirm, invisible dans la PWA installée en
 // mode standalone) : retourne une Promise<boolean>, resolue au clic sur un des 2 boutons.
-function askConfirm(message) {
+function askConfirm(message, libelle) {
   return new Promise((resolve) => {
     const overlay = document.getElementById('confirm-overlay');
     document.getElementById('confirm-message').textContent = message;
     const okBtn = document.getElementById('confirm-ok');
     const cancelBtn = document.getElementById('confirm-cancel');
+    okBtn.textContent = libelle;
     const finish = (result) => {
       overlay.style.display = 'none';
       okBtn.removeEventListener('click', onOk);
@@ -728,49 +750,105 @@ function askConfirm(message) {
   });
 }
 
-// Suppression d'un élève : purge en cascade ses documents liés (resultats/lecons/testsFinaux)
-// avant de supprimer sa fiche eleves, pour vraiment libérer de la place.
-window.deleteEleve = async (id) => {
-  const eleve = window._elevesById[id];
-  const nom = eleve ? (eleve.nom || eleve.email || 'cet élève') : 'cet élève';
-  if (!(await askConfirm(`Supprimer définitivement ${nom} et toutes ses données (résultats, leçons, évaluations) ?`))) return;
+// ==== ARCHIVAGE — une élève n'est jamais supprimée : on la range dans « Anciennes élèves ». ====
+// Seuls 2 champs changent dans sa fiche (archive + date) ; leçons, quiz et tests ne sont pas touchés.
+function messageEleves(texte) {
+  const m = document.getElementById('eleves-msg');
+  m.textContent = texte;
+  m.style.display = '';
+}
+
+window.voirEleves = (quoi) => {
+  for (const x of ['actives', 'anciennes']) {
+    document.getElementById('bloc-' + x).style.display = x === quoi ? '' : 'none';
+    const o = document.getElementById('onglet-' + x);
+    o.classList.toggle('on', x === quoi);
+    o.setAttribute('aria-selected', String(x === quoi));
+  }
+  document.getElementById('eleves-msg').style.display = 'none';
+};
+
+const nomEleve = (id) => { const e = window._elevesById[id]; return (e && (e.nom || e.email)) || 'cette élève'; };
+
+window.archiverEleve = async (id) => {
+  const nom = nomEleve(id);
+  if (!(await askConfirm(`Archiver ${nom} ?\n\nRien n'est effacé : tu la retrouves dans « Anciennes élèves », ici et dans le suivi Darija.\n\nAttention : archiver ne coupe pas son accès. Elle peut encore se connecter.`, 'Archiver'))) return;
   try {
-    for (const col of ['resultats', 'lecons', 'testsFinaux']) {
-      const q = query(collection(db, col), where('eleveId', '==', id));
-      const snap = await getDocs(q);
-      for (const d of snap.docs) {
-        await deleteDoc(doc(db, col, d.id));
-      }
-    }
-    await deleteDoc(doc(db, 'eleves', id));
-    chargerDonnees();
-  } catch(e) {
-    alert('Erreur lors de la suppression : ' + e.message);
+    await updateDoc(doc(db, 'eleves', id), { archive: true, archiveLe: serverTimestamp() });
+    await chargerDonnees();
+    messageEleves(`${nom} est dans « Anciennes élèves ». Rien n'a été effacé.`);
+  } catch (e) {
+    messageEleves('Impossible d\'archiver : ' + e.message);
   }
 };
 
-window.deleteResultat = async (id) => {
-  if (!(await askConfirm('Supprimer ce résultat de quiz ?'))) return;
+window.remettreEleve = async (id) => {
+  const nom = nomEleve(id);
+  if (!(await askConfirm(`Remettre ${nom} dans la liste des élèves ?`, 'Remettre'))) return;
   try {
-    await deleteDoc(doc(db, 'resultats', id));
-  } catch(e) {
-    alert('Erreur lors de la suppression : ' + e.message);
+    await updateDoc(doc(db, 'eleves', id), { archive: false });
+    await chargerDonnees();
+    messageEleves(`${nom} est de nouveau dans la liste des élèves.`);
+  } catch (e) {
+    messageEleves('Impossible de remettre : ' + e.message);
   }
 };
 
-window.deleteLecon = async (id) => {
-  if (!(await askConfirm('Supprimer cette leçon terminée ?'))) return;
+function afficherAnciennes(anciennes) {
+  anciennes.sort((a, b) => tsToMs(b.archiveLe) - tsToMs(a.archiveLe));
+  document.getElementById('onglet-anciennes').textContent = `Anciennes élèves (${anciennes.length})`;
+  document.getElementById('anciennes-tbody').innerHTML = anciennes.length ? anciennes.map(e => `<tr>
+      <td><strong>${esc(e.nom||'—')}</strong></td>
+      <td><button class="btn-eval" onclick="remettreEleve(decodeURIComponent('${jsId(e.id)}'))">Remettre</button></td>
+      <td><button class="btn-eval" onclick="toggleHistorique(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
+      <td>${esc(e.email||'—')}</td>
+      <td>${formatDate(e.archiveLe)}</td>
+      <td>${formatDate(e.dateInscription)}</td>
+      <td>${formatDate(e.dernierAcces)}</td>
+    </tr>
+    <tr class="eval-detail-row" id="histo-row-${esc(e.id)}" style="display:none">
+      <td colspan="7"><div class="eval-detail" id="histo-detail-${esc(e.id)}"></div></td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">Aucune ancienne élève</td></tr>';
+}
+
+// Historique COMPLET d'une ancienne élève (toutes ses leçons et tous ses quiz, sans la limite des 50 derniers).
+window.toggleHistorique = async (id) => {
+  const row = document.getElementById('histo-row-' + id);
+  const detail = document.getElementById('histo-detail-' + id);
+  if (row.style.display !== 'none') { row.style.display = 'none'; return; }
+  detail.innerHTML = '<div class="loading">Chargement...</div>';
+  row.style.display = 'table-row';
+  document.getElementById('bloc-anciennes').scrollLeft = 0;
   try {
-    await deleteDoc(doc(db, 'lecons', id));
-  } catch(e) {
-    alert('Erreur lors de la suppression : ' + e.message);
+    const lire = async (col) => (await getDocs(query(collection(db, col), where('eleveId', '==', id)))).docs.map(d => d.data()).sort((a, b) => tsToMs(b.date) - tsToMs(a.date));
+    const [lecons, quiz] = await Promise.all([lire('lecons'), lire('resultats')]);
+    const e = window._elevesById[id];
+    const tableau = (titres, lignes) => lignes.length
+      ? `<div class="histo-scroll"><table class="histo-table"><thead><tr>${titres.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${lignes.join('')}</tbody></table></div>`
+      : '<div class="eval-empty">Rien d\'enregistré</div>';
+    detail.innerHTML = `
+      <div class="eval-block">
+        <div class="eval-block-title">📖 Leçons (${lecons.length})</div>
+        ${tableau(['Date', 'Leçon'], lecons.map(l => `<tr><td>${formatDate(l.date)}</td><td>${esc(l.module||'—')} — ${esc(l.lecon||'—')}</td></tr>`))}
+      </div>
+      <div class="eval-block">
+        <div class="eval-block-title">📊 Quiz (${quiz.length})</div>
+        ${tableau(['Date', 'Quiz', 'Score'], quiz.map(r => `<tr><td>${formatDate(r.date)}</td><td>${esc(r.module||'—')} — ${esc(r.quiz||'—')}</td><td>${esc(r.score)}/${esc(r.total)} (${esc(r.pourcentage ?? '—')}%)</td></tr>`))}
+      </div>
+      ${renderEvalDetail(e, window._testsFinauxParEleve[id] || [], true)}
+      <div class="eval-block">
+        <div class="eval-block-title">🏅 Certificat</div>
+        <div class="eval-row"><span class="eval-value">${e.certificatFinalDebloque ? 'Débloqué' : 'Pas encore débloqué'}</span></div>
+      </div>`;
+  } catch (e) {
+    detail.innerHTML = `<div class="empty">Impossible de charger l'historique : ${esc(e.message)}</div>`;
   }
 };
 
 // Affiche test de positionnement + test final + progression pour un élève, dans le dashboard prof.
 // Réutilise les mêmes données que côté élève (eleves/{uid}.testPositionnement, collection testsFinaux) —
 // aucun nouveau système de suivi créé, seule la vue change (tous les élèves au lieu d'un seul).
-function renderEvalDetail(e, testsFinaux) {
+function renderEvalDetail(e, testsFinaux, sansEngagement = false) {
   if (!e) return '<div class="eval-empty">Élève introuvable.</div>';
 
   // Fiche engagement — reconstruite à partir des collections resultats/lecons déjà en cache,
@@ -872,7 +950,7 @@ function renderEvalDetail(e, testsFinaux) {
   }
 
   return `
-    ${engagementHtml}
+    ${sansEngagement ? '' : engagementHtml}
     <div class="eval-block">
       <div class="eval-block-title">📝 Test de positionnement</div>
       ${posHtml}
