@@ -202,6 +202,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, deleteUser, onAuthStateChanged, browserLocalPersistence, setPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { etatAcces, etatFiche, estFerme, versAccesTermine } from "./acces-eleve.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
@@ -264,15 +265,14 @@ await setPersistence(auth, browserLocalPersistence);
 async function redirectAfterAuth(uid, remplacer = false) {
   const aller = (page) => { if (remplacer) window.location.replace(page); else window.location.href = page; };
   // Eleve inscrite uniquement a Darija : son compte n'ouvre pas l'espace Arabe.
-  try {
-    const mail = ((auth.currentUser && auth.currentUser.email) || '').toLowerCase();
-    const acces = await getDocs(query(collection(db, 'emails_autorises'), where('email', '==', mail)));
-    if (!acces.empty && acces.docs.every((d) => d.data().espace === 'darija')) {
+  // Acces Arabe termine ou retire : page douce. Pas de reponse de la base : on continue.
+  if (auth.currentUser) {
+    const acces = await etatAcces(auth.currentUser, 'arabe');
+    if (acces.arabe.etat === 'absent' && acces.darija.etat !== 'absent') {
       aller('darija.html');
       return;
     }
-  } catch (e) {
-    console.error('Verification espace impossible (on continue) :', e);
+    if (estFerme(acces.arabe)) { versAccesTermine('arabe', acces.arabe); return; }
   }
   try {
     const snap = await getDoc(doc(db, 'eleves', uid));
@@ -490,7 +490,7 @@ window.register = async () => {
       const q = query(collection(db, 'emails_autorises'), where('email', '==', email.toLowerCase()));
       const snap = await getDocs(q);
       // Les acces Darija (espace: 'darija') sont une liste a part : ils n'ouvrent pas l'espace Arabe.
-      autorise = snap.docs.some((d) => d.data().espace !== 'darija');
+      autorise = snap.docs.some((d) => d.data().espace !== 'darija' && etatFiche(d.data()).etat === 'ok');
     } catch(e) {
       // Si erreur de lecture (règles restrictives), on bloque par sécurité
       autorise = false;

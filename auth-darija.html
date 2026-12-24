@@ -216,6 +216,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, deleteUser, onAuthStateChanged, browserLocalPersistence, setPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { etatAcces } from "./acces-eleve.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
@@ -235,17 +236,12 @@ await setPersistence(auth, browserLocalPersistence);
 
 // Acces Darija : liste independante de l'espace Arabe. Meme collection emails_autorises,
 // mais uniquement les entrees marquees espace: 'darija' (ajoutees par Houda dans admin.html).
-// En cas d'erreur de lecture, on refuse par securite.
-async function aAccesDarija(user) {
-  const mail = (user.email || '').toLowerCase();
-  if (mail === PROF_EMAIL) return true;
-  try {
-    const snap = await getDocs(query(collection(db, 'emails_autorises'), where('email', '==', mail)));
-    return snap.docs.some((d) => d.data().espace === 'darija');
-  } catch (e) {
-    console.error('auth-darija — lecture des acces impossible :', e);
-    return false;
-  }
+// Inscription (inscription = true) : il faut un acces ouvert, et on refuse si la base ne repond pas.
+// Connexion : on ne refuse que si l'adresse n'est pas dans la liste ; un acces termine est gere
+// par les pages Darija (page douce).
+async function aAccesDarija(user, inscription = false) {
+  const { etat } = (await etatAcces(user, 'darija')).darija;
+  return inscription ? etat === 'ok' : etat !== 'absent';
 }
 
 function show(id) {
@@ -345,7 +341,7 @@ window.register = async () => {
   enCours = true;
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
-    if (!(await aAccesDarija(cred.user))) {
+    if (!(await aAccesDarija(cred.user, true))) {
       // E-mail non autorise pour Darija : on ne garde pas le compte qui vient d'etre cree.
       await deleteUser(cred.user);
       await signOut(auth);

@@ -109,7 +109,7 @@
   onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.replace('auth-darija.html'); return; }
     let statut;
-    try { statut = await getStatutDarija(user); } catch (e) { console.error(e); statut = { acces: false }; }
+    try { statut = await getStatutDarija(user, { apresFin: true }); } catch (e) { console.error(e); statut = { acces: false }; }
     if (!statut.acces) { window.location.replace('auth-darija.html'); return; }
     ST = statut;
     await chargerTitres();

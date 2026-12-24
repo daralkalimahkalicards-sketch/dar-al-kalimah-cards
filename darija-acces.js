@@ -27,7 +27,8 @@ onAuthStateChanged(auth, async (u) => {
   let statut;
   try { statut = await getStatutDarija(u); } catch (e) { console.error('darija-acces :', e); statut = { acces: false }; }
   if (!statut.acces) { window.location.replace('auth-darija.html'); return; }
-  if (N && !statut.accessible[N]) { window.location.replace('darija.html'); return; }
+  // Sans connexion (statut.inconnu), on ne renvoie jamais l'eleve hors de son module.
+  if (N && !statut.inconnu && !statut.accessible[N]) { window.location.replace('darija.html'); return; }
   user = u; statutInitial = statut;
   ouvrir();
   // Derniere visite dans l'espace Darija (pour le suivi "qui entre, qui sort")
@@ -135,7 +136,7 @@ function rattraper() {
   attente.splice(0).forEach((x) => traiter(x[0], x[1]));
   if (!N) return;
   try {
-    if (localStorage.getItem('dak-darija-m' + N + '-lecon1') === '1' && statutInitial && !statutInitial.leconFaite[N] && page.indexOf('-lecon1') > 0) {
+    if (localStorage.getItem('dak-darija-m' + N + '-lecon1') === '1' && statutInitial && !statutInitial.inconnu && !statutInitial.leconFaite[N] && page.indexOf('-lecon1') > 0) {
       traiter('dak-darija-m' + N + '-lecon1', '1');
     }
   } catch (_) {}

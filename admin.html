@@ -66,7 +66,12 @@
     transition: background 0.2s;
   }
   .email-item:hover { background: #f5ede0; }
-  .email-text { font-size: 0.88rem; color: #333; }
+  .email-item { flex-wrap: wrap; gap: 8px; }
+  .email-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-petit { font-size: 0.78rem; padding: 7px 16px; }
+  .email-item .btn { min-height: 44px; }
+  .email-item .btn-logout { color: var(--burgundy); border-color: var(--gold); }
+  .email-text { font-size: 0.88rem; color: #333; overflow-wrap: anywhere; }
   .email-date { font-size: 0.72rem; color: #aaa; margin-top: 2px; }
 
   .empty { text-align: center; color: #bbb; padding: 30px; font-size: 0.88rem; }
@@ -167,6 +172,7 @@
       </div>
       <button class="btn btn-primary" onclick="addEmail()" style="margin-bottom:1px;">Ajouter</button>
     </div>
+    <div id="duree-arabe" style="margin-top:14px;"></div>
     <div id="add-msg" class="msg"></div>
   </div>
 
@@ -188,6 +194,7 @@
       </div>
       <button class="btn btn-primary" onclick="addEmail('darija')" style="margin-bottom:1px;">Ajouter</button>
     </div>
+    <div id="duree-darija" style="margin-top:14px;"></div>
     <div id="add-msg-darija" class="msg"></div>
   </div>
 
@@ -203,14 +210,16 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+import { choixDuree, ajouterAcces, boutonsFiche, libelleFin } from "./acces-prof.js";
+import { aujourdhui } from "./acces-eleve.js";
 
 const ADMIN_EMAIL = "sunfertity2080@gmail.com";
 
 // SECURITE : toute donnee venant de la base est affichee comme du texte, jamais executee.
-// esc() = affichage dans la page ; jsId() = identifiant passe dans un onclick (a relire avec decodeURIComponent).
+// esc() = affichage dans la page.
 const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const jsId = (v) => encodeURIComponent(String(v ?? '')).replace(/'/g, '%27');
 
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
@@ -253,11 +262,19 @@ function renderList(listId, countId, docs, espace) {
     <div class="email-item">
       <div>
         <div class="email-text">📧 ${esc(d.email)}</div>
+        <div class="email-text" style="font-size:0.8rem;font-weight:600;color:var(--burgundy);margin-top:3px;">${esc(libelleFin(d))}</div>
         ${d.addedAt ? `<div class="email-date">Ajoutée le ${new Date(d.addedAt.toDate()).toLocaleDateString('fr-FR')}</div>` : ''}
       </div>
-      <button class="btn btn-danger" onclick="removeEmail(decodeURIComponent('${jsId(d.id)}'), decodeURIComponent('${jsId(d.email)}'), '${espace}')">Supprimer</button>
+      <div class="email-actions"></div>
     </div>
   `).join('');
+  const classes = { oui: 'btn btn-primary btn-petit', non: 'btn btn-logout' };
+  list.querySelectorAll('.email-item').forEach((ligne, i) => {
+    ligne.querySelector('.email-actions').append(...boutonsFiche(db, docs[i], ligne, classes, async (texte) => {
+      showMsg(espace === 'darija' ? 'add-msg-darija' : 'add-msg', 'success', '✅ ' + texte);
+      await loadEmails();
+    }));
+  });
 }
 
 async function loadEmails() {
@@ -267,7 +284,8 @@ async function loadEmails() {
   try {
     const snap = await getDocs(collection(db, 'emails_autorises'));
     const docs = [];
-    snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+    // Une fiche retirée reste dans la base (rien n'est effacé) mais n'est plus dans la liste.
+    snap.forEach(d => { if (d.data().retire !== true) docs.push({ id: d.id, ...d.data() }); });
     renderList('email-list', 'count', docs.filter(d => d.espace !== 'darija'), 'arabe');
     renderList('email-list-darija', 'count-darija', docs.filter(d => d.espace === 'darija'), 'darija');
   } catch(e) {
@@ -309,33 +327,28 @@ window.addEmail = async (espace = 'arabe') => {
   const email = document.getElementById(inputId).value.trim().toLowerCase();
   if (!email || !email.includes('@')) { showMsg(msgId, 'error', '❌ Entre un email valide.'); return; }
   try {
+    const duree = durees[espace].valeur();
+    if (!duree) { showMsg(msgId, 'error', '❌ Choisis une date à partir d\'aujourd\'hui.'); return; }
     // Vérifie si déjà dans CETTE liste (un même email peut être dans les deux espaces)
-    const q = query(collection(db, 'emails_autorises'), where('email', '==', email));
-    const existing = await getDocs(q);
-    const dejaLa = existing.docs.some(d => (d.data().espace === 'darija') === estDarija);
-    if (dejaLa) { showMsg(msgId, 'error', '⚠️ Cet email est déjà dans la liste.'); return; }
-    const data = { email, addedAt: serverTimestamp() };
-    if (estDarija) data.espace = 'darija';
-    await addDoc(collection(db, 'emails_autorises'), data);
+    const fait = await ajouterAcces(db, email, espace, duree);
+    if (fait === 'deja') { showMsg(msgId, 'error', '⚠️ Cet email est déjà dans la liste.'); return; }
     document.getElementById(inputId).value = '';
-    showMsg(msgId, 'success', `✅ ${email} ajoutée avec succès (${estDarija ? 'Darija' : 'Arabe'}).`);
+    nouvelleDuree(espace);
+    showMsg(msgId, 'success', fait === 'remise' ? `✅ ${email} est de nouveau dans la liste (${estDarija ? 'Darija' : 'Arabe'}), avec tout ce qu'elle avait.` : `✅ ${email} ajoutée avec succès (${estDarija ? 'Darija' : 'Arabe'}).`);
     loadEmails();
   } catch(e) {
     showMsg(msgId, 'error', `❌ Erreur : ${e.message}`);
   }
 };
 
-window.removeEmail = async (id, email, espace = 'arabe') => {
-  const msgId = espace === 'darija' ? 'add-msg-darija' : 'add-msg';
-  if (!confirm(`Supprimer ${email} de la liste ${espace === 'darija' ? 'Darija' : 'Arabe'} ?`)) return;
-  try {
-    await deleteDoc(doc(db, 'emails_autorises', id));
-    showMsg(msgId, 'success', `✅ ${email} supprimée.`);
-    loadEmails();
-  } catch(e) {
-    showMsg(msgId, 'error', `❌ Erreur : ${e.message}`);
-  }
-};
+// Durée d'accès : 6 mois par défaut, remise à 6 mois après chaque ajout.
+const durees = {};
+function nouvelleDuree(espace) {
+  durees[espace] = choixDuree(aujourdhui());
+  document.getElementById('duree-' + espace).replaceChildren(durees[espace].zone);
+}
+nouvelleDuree('arabe');
+nouvelleDuree('darija');
 
 function showMsg(id, type, text) {
   const el = document.getElementById(id);

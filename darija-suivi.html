@@ -29,6 +29,7 @@
       <input type="email" id="new-email" placeholder="eleve@email.com" autocomplete="off" style="flex:1;min-width:220px;padding:11px 16px;border:1px solid var(--line);border-radius:50px;font-family:inherit;font-size:.9rem;color:var(--burgundy)">
       <button class="btn on" id="btn-add" type="button">Ajouter</button>
     </div>
+    <div id="duree" style="margin-top:12px"></div>
     <p class="msg" id="add-msg" role="status"></p>
   </div>
 
@@ -51,8 +52,10 @@
 </div>
 <script type="module">
   import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { doc, getDoc, getDocs, collection, query, where, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { doc, getDoc, getDocs, collection, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   import { auth, db, PROF_EMAIL, calculerStatut, modulesDuBloc, blocDe, QUIZZ, BLOCS, LECON, MISSION } from "./darija-core.js";
+  import { aujourdhui } from "./acces-eleve.js";
+  import { choixDuree, ajouterAcces, boutonsFiche, libelleFin } from "./acces-prof.js";
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const icone = (c) => { const i = document.createElement('i'); i.className = 'fa-solid ' + c + ' ok'; i.setAttribute('aria-hidden', 'true'); return i; };
@@ -73,7 +76,7 @@
     const R = resultats.docs.map((d) => d.data()).filter(estDarija);
     const comptes = {};
     eleves.docs.forEach((d) => { const x = d.data(); if (x.email) comptes[String(x.email).toLowerCase()] = Object.assign({ uid: d.id }, x); });
-    ELEVES = acces.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((a) => a.espace === 'darija').map((a) => {
+    ELEVES = acces.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((a) => a.espace === 'darija' && a.retire !== true).map((a) => {
       const c = comptes[String(a.email).toLowerCase()] || null;
       const lec = c ? L.filter((x) => x.eleveId === c.uid) : [], res = c ? R.filter((x) => x.eleveId === c.uid) : [];
       const blocs = Array.isArray(a.blocs) ? a.blocs : [];
@@ -106,12 +109,13 @@
     document.getElementById('vide').textContent = voirAnciennes ? 'Aucune ancienne élève.' : 'Aucune élève dans la liste Darija pour l\'instant.';
     if (liste.length) {
       const hr = el('tr');
-      [['Élève', ''], ['Dernière visite', ''], ['En cours', 'c'], ['Terminés', 'c'], ['Missions', 'c'], ['Examens', 'c'], ['Temps', 'c'], ['Partie 2', 'c'], ['Partie 3', 'c'], ['', 'c']].forEach((h) => hr.appendChild(el('th', h[1], h[0])));
+      [['Élève', ''], ['Fin d’accès', ''], ['Dernière visite', ''], ['En cours', 'c'], ['Terminés', 'c'], ['Missions', 'c'], ['Examens', 'c'], ['Temps', 'c'], ['Partie 2', 'c'], ['Partie 3', 'c'], ['', 'c']].forEach((h) => hr.appendChild(el('th', h[1], h[0])));
       tb.appendChild(hr);
     }
     liste.forEach((e) => {
       const tr = el('tr');
       const qui = el('td'); qui.appendChild(el('b', null, (e.compte && e.compte.nom) || '—')); qui.appendChild(el('div', 'small muted', e.acces.email)); tr.appendChild(qui);
+      tr.appendChild(el('td', 'small', libelleFin(e.acces)));
       const vis = el('td', 'small');
       if (!e.compte) vis.appendChild(el('span', 'pill', 'Pas encore inscrite'));
       else { vis.appendChild(document.createTextNode(quand(e.compte.dernierAccesDarija))); if (e.compte.pageDarija) vis.appendChild(el('div', 'muted', e.compte.pageDarija.replace('darija-', ''))); }
@@ -139,7 +143,7 @@
       act.appendChild(det); tr.appendChild(act);
       tb.appendChild(tr);
       if (ouvert === e.acces.id) {
-        const tr2 = el('tr'), td = el('td'); td.colSpan = 10; td.appendChild(detail(e)); tr2.appendChild(td); tb.appendChild(tr2);
+        const tr2 = el('tr'), td = el('td'); td.colSpan = 11; td.appendChild(detail(e)); tr2.appendChild(td); tb.appendChild(tr2);
       }
     });
 
@@ -192,24 +196,26 @@
       });
       box.appendChild(ba);
     }
-    const sup = el('button', 'btn', 'Retirer de la liste Darija'); sup.type = 'button'; sup.style.marginTop = '12px';
-    sup.addEventListener('click', async () => {
-      if (!window.confirm('Retirer ' + e.acces.email + ' de la liste Darija ? Elle n’aura plus accès. Ses résultats sont conservés.')) return;
-      try { await deleteDoc(doc(db, 'emails_autorises', e.acces.id)); ouvert = null; await charger(); } catch (err) { alerte('Impossible : ' + err.message); }
-    });
-    box.appendChild(sup);
+    // Durée d'accès : prolonger, ou retirer de la liste Darija (la fiche et les parties 2 et 3 sont gardées).
+    boutonsFiche(db, e.acces, box, { oui: 'btn on', non: 'btn' }, async (texte) => { ouvert = null; await charger(); alerte(texte); })
+      .forEach((b) => { b.style.margin = '12px 8px 0 0'; box.appendChild(b); });
     return box;
   }
 
   function alerte(txt) { const m = document.getElementById('add-msg'); m.textContent = txt; m.scrollIntoView({ block: 'center' }); }
+  let choix;
+  const nouvelleDuree = () => { choix = choixDuree(aujourdhui()); document.getElementById('duree').replaceChildren(choix.zone); };
+  nouvelleDuree();
   async function ajouter() {
     const input = document.getElementById('new-email'), email = input.value.trim().toLowerCase();
     if (!email || !email.includes('@')) { alerte('Entre un e-mail valide.'); return; }
     try {
-      const deja = await getDocs(query(collection(db, 'emails_autorises'), where('email', '==', email)));
-      if (deja.docs.some((d) => d.data().espace === 'darija')) { alerte('Cet e-mail est déjà dans la liste Darija.'); return; }
-      await addDoc(collection(db, 'emails_autorises'), { email, espace: 'darija', blocs: [], addedAt: serverTimestamp() });
-      input.value = ''; alerte(email + ' ajoutée. La partie 1 est ouverte pour elle.');
+      const v = choix.valeur();
+      if (!v) { alerte('Choisis une date à partir d’aujourd’hui.'); return; }
+      const fait = await ajouterAcces(db, email, 'darija', v);
+      if (fait === 'deja') { alerte('Cet e-mail est déjà dans la liste Darija.'); return; }
+      input.value = ''; nouvelleDuree();
+      alerte(fait === 'remise' ? email + ' est de nouveau dans la liste, avec ses parties ouvertes comme avant.' : email + ' ajoutée. La partie 1 est ouverte pour elle.');
       await charger();
     } catch (err) { alerte('Impossible d’ajouter : ' + err.message); }
   }

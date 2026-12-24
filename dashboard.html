@@ -213,6 +213,12 @@ tr:hover td { background: rgba(200,164,98,0.05); }
     </div>
   </div>
 
+  <!-- FINS D'ACCÈS PROCHES -->
+  <div class="section">
+    <div class="section-title">⏳ Se termine dans moins de 30 jours</div>
+    <div class="results-grid" id="fins-grid"><div class="loading">Chargement...</div></div>
+  </div>
+
   <!-- ÉLÈVES -->
   <div class="section">
     <div class="section-title">👥 Élèves</div>
@@ -229,8 +235,8 @@ tr:hover td { background: rgba(200,164,98,0.05); }
     </div>
     <div class="table-wrap" id="bloc-actives">
       <table>
-        <thead><tr><th>Prénom</th><th>Email</th><th>Inscription</th><th>Dernier accès</th><th>Quiz faits</th><th>Leçons</th><th>Moy. score</th><th>Évaluations</th><th>Modules</th><th>Notifications</th><th>Statut</th><th></th></tr></thead>
-        <tbody id="eleves-tbody"><tr><td colspan="12" class="loading">Chargement...</td></tr></tbody>
+        <thead><tr><th>Prénom</th><th>Email</th><th>Inscription</th><th>Dernier accès</th><th>Fin d'accès</th><th>Quiz faits</th><th>Leçons</th><th>Moy. score</th><th>Évaluations</th><th>Modules</th><th>Notifications</th><th>Statut</th><th></th></tr></thead>
+        <tbody id="eleves-tbody"><tr><td colspan="13" class="loading">Chargement...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -265,8 +271,9 @@ tr:hover td { background: rgba(200,164,98,0.05); }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, getDocs, doc, where, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, onSnapshot, getDocs, doc, where, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getModuleLockStatus, elementsManquants, SEUIL_REUSSITE } from "./module-lock.js";
+import { espaceDe, etatFiche, libelleFin, estFicheProf } from "./acces-prof.js";
 
 const EMAILS_PROF = ["sunfertity2080@gmail.com"];
 
@@ -515,6 +522,13 @@ async function chargerDonnees() {
   afficherAnciennes(tous.filter(e => e.archive === true));
   document.getElementById('onglet-actives').textContent = `Élèves (${eleves.length})`;
 
+  // Durées d'accès (listes Arabe et Darija), rangées par email
+  const accesSnap = await getDocs(collection(db, 'emails_autorises'));
+  const fiches = accesSnap.docs.map(d => d.data()).filter(f => f.retire !== true);
+  window._accesParEmail = {};
+  fiches.forEach(f => { const m = String(f.email || '').toLowerCase(); (window._accesParEmail[m] = window._accesParEmail[m] || []).push(f); });
+  afficherFinsProches(fiches, tous);
+
   // Tests finaux — tous les élèves (lecture prof), regroupés par eleveId
   const testsFinauxSnap = await getDocs(collection(db, 'testsFinaux'));
   const testsFinauxParEleve = {};
@@ -527,22 +541,49 @@ async function chargerDonnees() {
   window._testsFinauxParEleve = testsFinauxParEleve;
 
   // Résultats quiz — temps réel
-  const qResultats = query(collection(db, 'resultats'), orderBy('date', 'desc'), limit(50));
+  const qResultats = query(collection(db, 'resultats'));
   unsubResults = onSnapshot(qResultats, (snap) => {
     const resultats = [];
     snap.forEach(d => resultats.push({ id: d.id, ...d.data() }));
+    resultats.sort((a, b) => tsToMs(b.date) - tsToMs(a.date));
     afficherResultats(resultats, eleves);
   });
 
   // Leçons terminées — temps réel
-  const qLecons = query(collection(db, 'lecons'), orderBy('date', 'desc'), limit(50));
+  const qLecons = query(collection(db, 'lecons'));
   unsubLecons = onSnapshot(qLecons, (snap) => {
     const lecons = [];
     snap.forEach(d => lecons.push({ id: d.id, ...d.data() }));
+    lecons.sort((a, b) => tsToMs(b.date) - tsToMs(a.date));
     afficherLecons(lecons, eleves);
     // Mettre à jour stat leçons
     document.getElementById('stat-lecons').textContent = lecons.length;
   });
+}
+
+// Fin d'accès d'un élève : une ligne par espace.
+function finAccesHtml(email) {
+  const f = (window._accesParEmail || {})[String(email || '').toLowerCase()] || [];
+  if (!f.length) return '<span class="badge badge-gray">Hors liste</span>';
+  return f.map(x => `<div style="white-space:nowrap">${f.length > 1 || espaceDe(x) === 'darija' ? (espaceDe(x) === 'darija' ? 'Darija : ' : 'Arabe : ') : ''}${esc(libelleFin(x))}</div>`).join('');
+}
+
+function afficherFinsProches(fiches, eleves) {
+  const noms = {};
+  eleves.forEach(e => { noms[String(e.email || '').toLowerCase()] = e.nom; });
+  const proches = fiches.map(f => ({ f, e: etatFiche(f) }))
+    .filter(x => !estFicheProf(x.f) && x.e.etat === 'ok' && x.e.fin && x.e.restant < 30)
+    .sort((a, b) => a.e.restant - b.e.restant);
+  document.getElementById('fins-grid').innerHTML = proches.map(({ f, e }) => {
+    const darija = espaceDe(f) === 'darija';
+    return `<div class="result-card">
+        <div class="result-info">
+          <div class="result-name">👤 ${esc(noms[String(f.email).toLowerCase()] || f.email)}</div>
+          <div class="result-detail">${darija ? 'Darija' : 'Arabe'} · ${esc(libelleFin(f))} · ${e.restant === 0 ? 'dernier jour' : e.restant === 1 ? 'reste 1 jour' : `reste ${e.restant} jours`}</div>
+        </div>
+        <div><a class="btn-eval" style="text-decoration:none" href="${darija ? 'darija-suivi.html' : 'admin.html'}">Prolonger</a></div>
+      </div>`;
+  }).join('') || '<div class="empty">Aucun accès ne se termine dans les 30 jours</div>';
 }
 
 function afficherResultats(resultats, eleves) {
@@ -564,7 +605,7 @@ function afficherResultats(resultats, eleves) {
   // Tableau élèves — ajout colonne leçons (placeholder —)
   const tbody = document.getElementById('eleves-tbody');
   if (eleves.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="12" class="empty">Aucun élève inscrit</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" class="empty">Aucun élève inscrit</td></tr>';
   } else {
     tbody.innerHTML = eleves.map(e => {
       const er = resultats.filter(r => r.eleveId === e.id);
@@ -574,8 +615,9 @@ function afficherResultats(resultats, eleves) {
         <td>${esc(e.email||'—')}</td>
         <td>${formatDate(e.dateInscription)}</td>
         <td>${formatDate(e.dernierAcces)}</td>
+        <td>${finAccesHtml(e.email)}</td>
         <td>${er.length}</td>
-        <td id="lecons-eleve-${esc(e.id)}">—</td>
+        <td id="lecons-eleve-${esc(e.id)}">${window._leconsCache.filter(l => l.eleveId === e.id).length || '—'}</td>
         <td>${me!==null?badgeScore(me):'—'}</td>
         <td><button class="btn-eval" onclick="toggleEval(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
         <td><button class="btn-eval" onclick="toggleModules(decodeURIComponent('${jsId(e.id)}'))">Voir</button></td>
@@ -584,10 +626,10 @@ function afficherResultats(resultats, eleves) {
         <td><button class="btn-eval" onclick="archiverEleve(decodeURIComponent('${jsId(e.id)}'))" title="Ranger dans les anciennes élèves, sans rien effacer">Archiver</button></td>
       </tr>
       <tr class="eval-detail-row" id="eval-row-${esc(e.id)}" style="display:none">
-        <td colspan="12"><div class="eval-detail" id="eval-detail-${esc(e.id)}"></div></td>
+        <td colspan="13"><div class="eval-detail" id="eval-detail-${esc(e.id)}"></div></td>
       </tr>
       <tr class="eval-detail-row" id="modules-row-${esc(e.id)}" style="display:none">
-        <td colspan="12"><div class="eval-detail" id="modules-detail-${esc(e.id)}"></div></td>
+        <td colspan="13"><div class="eval-detail" id="modules-detail-${esc(e.id)}"></div></td>
       </tr>`;
     }).join('');
   }

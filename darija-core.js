@@ -16,6 +16,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { etatAcces, estFerme, versAccesTermine, bandeau, avecDelai, surServeur } from "./acces-eleve.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBz5vRQUf4N7Px0YR4csyOlk72s1eOLLHQ",
@@ -108,34 +109,28 @@ export function manquePour(statut, n, l) {
 }
 
 // Lit Firestore pour l'utilisateur connecte et renvoie { acces, prof, eleve, ...statut }.
-// En cas d'erreur de lecture des acces : acces refuse (jamais d'ouverture par defaut).
-export async function getStatutDarija(user) {
-  const mail = (user.email || '').toLowerCase();
-  let prof = mail === PROF_EMAIL;
-  if (!prof) {
-    try { prof = (await getDoc(doc(db, 'profs', user.uid))).exists(); } catch (_) { prof = false; }
-  }
-  let acces = prof, blocsManuels = [];
-  try {
-    const snap = await getDocs(query(collection(db, 'emails_autorises'), where('email', '==', mail)));
-    snap.docs.forEach((d) => {
-      const x = d.data();
-      if (x.espace === 'darija') {
-        acces = true;
-        if (Array.isArray(x.blocs)) blocsManuels = blocsManuels.concat(x.blocs);
-      }
-    });
-  } catch (e) {
-    console.error('darija-core — lecture des acces impossible :', e);
-    if (!prof) return { acces: false, prof: false };
-  }
-  if (!acces) return { acces: false, prof: false };
+// Duree d'acces : acces-eleve.js. Adresse jamais dans la liste Darija -> acces:false (la page renvoie
+// vers auth-darija.html). Acces termine ou retire -> page douce, sauf apresFin (progression, certificats).
+// Internet ou Firebase ne repond pas : on ne coupe pas l'eleve, on reprend le dernier statut connu sur
+// cet appareil (inconnu:true).
+export async function getStatutDarija(user, { apresFin = false } = {}) {
+  const etat = await etatAcces(user, 'darija'), d = etat.darija;
+  if (d.etat === 'absent') return { acces: false, prof: false };
+  if (estFerme(d) && !apresFin) return versAccesTermine('darija', d);
+  if (d.etat === 'inconnu') return dernierStatut(user);
 
-  const [leconsSnap, resultatsSnap, eleveSnap] = await Promise.all([
-    getDocs(query(collection(db, 'lecons'), where('eleveId', '==', user.uid))),
-    getDocs(query(collection(db, 'resultats'), where('eleveId', '==', user.uid))),
-    getDoc(doc(db, 'eleves', user.uid))
-  ]);
+  let leconsSnap, resultatsSnap, eleveSnap;
+  try {
+    [leconsSnap, resultatsSnap, eleveSnap] = await avecDelai(Promise.all([
+      getDocs(query(collection(db, 'lecons'), where('eleveId', '==', user.uid))).then(surServeur),
+      getDocs(query(collection(db, 'resultats'), where('eleveId', '==', user.uid))).then(surServeur),
+      getDoc(doc(db, 'eleves', user.uid))
+    ]));
+  } catch (e) {
+    console.error('darija-core — lecture impossible, dernier statut connu :', e);
+    return dernierStatut(user);
+  }
+  const prof = etat.prof, blocsManuels = d.blocs;
   const statut = calculerStatut({
     prof, blocsManuels,
     lecons: leconsSnap.docs.map((d) => d.data()),
@@ -144,5 +139,27 @@ export async function getStatutDarija(user) {
   statut.acces = true;
   statut.eleve = eleveSnap.exists() ? eleveSnap.data() : {};
   statut.nom = (statut.eleve.nom || user.displayName || '').trim();
+  memoriserStatut(user, statut, blocsManuels);
+  if (/^\/darija(-accueil)?(\.html)?$/.test(window.location.pathname)) bandeau(d, 'darija');
   return statut;
+}
+
+// Dernier statut lu avec succes sur cet appareil, pour les moments sans connexion.
+const CLE_MEMO = 'dak_darija_memo';
+function memoriserStatut(user, statut, blocs) {
+  const jour = (x) => (x && x.toDate ? x.toDate().toISOString() : x || null);
+  try {
+    localStorage.setItem(CLE_MEMO, JSON.stringify({
+      uid: user.uid, prof: statut.prof, blocs, nom: statut.nom,
+      lecons: statut.lecons.map((l) => ({ module: l.module, lecon: l.lecon, statut: l.statut, date: jour(l.date) })),
+      resultats: statut.resultats.map((r) => ({ module: r.module, quiz: r.quiz, pourcentage: r.pourcentage, date: jour(r.date) }))
+    }));
+  } catch (_) {}
+}
+function dernierStatut(user) {
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem(CLE_MEMO)); } catch (_) {}
+  if (!m || m.uid !== user.uid) m = { prof: false, blocs: [], lecons: [], resultats: [], nom: '' };
+  const statut = calculerStatut({ prof: m.prof, blocsManuels: m.blocs, lecons: m.lecons, resultats: m.resultats });
+  return Object.assign(statut, { acces: true, inconnu: true, eleve: {}, nom: m.nom || (user.displayName || '').trim() });
 }
